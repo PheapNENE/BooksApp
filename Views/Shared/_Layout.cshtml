@@ -44,13 +44,60 @@
                                asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
-                    <div class="d-flex align-items-center mt-2 mt-sm-0">
-                        <a asp-controller="Books" asp-action="Create" class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M5 12h14"/><path d="M12 5v14"/>
-                            </svg>
-                            <span>Add Book</span>
-                        </a>
+                    <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var displayName = User.Identity.Name ?? "User";
+                            var userInitial = !string.IsNullOrWhiteSpace(displayName) ? displayName.Trim()[0].ToString().ToUpper() : "U";
+                            var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
+
+                            <a asp-controller="Books" asp-action="Create" class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14"/><path d="M12 5v14"/>
+                                </svg>
+                                <span>Add Book</span>
+                            </a>
+
+                            <div class="dropdown">
+                                <button class="user-menu-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="user-avatar-sm">@userInitial</span>
+                                    <span class="d-none d-md-inline">@displayName</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 mt-2" style="min-width: 210px;">
+                                    <li class="px-3 py-2 border-bottom">
+                                        <div class="fw-semibold text-dark small">@displayName</div>
+                                        @if (!string.IsNullOrEmpty(userEmail))
+                                        {
+                                            <div class="text-muted" style="font-size: 0.78rem;">@userEmail</div>
+                                        }
+                                    </li>
+                                    <li class="p-1">
+                                        <form asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item rounded-2 text-danger d-flex align-items-center gap-2 py-2 small fw-medium">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+                                                </svg>
+                                                <span>ចាកចេញ (Logout)</span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login"
+                               class="btn btn-soft btn-sm @(currentController == "Account" && currentAction == "Login" ? "border-primary text-primary" : "")">
+                                Login
+                            </a>
+                            <a asp-controller="Account" asp-action="Register"
+                               class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>
+                                </svg>
+                                <span>Sign Up</span>
+                            </a>
+                        }
                     </div>
                 </div>
             </div>

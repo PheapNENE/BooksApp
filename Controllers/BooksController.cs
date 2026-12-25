@@ -1,5 +1,6 @@
 using BookApp.Data;
 using BookApp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -32,9 +33,11 @@ public class BooksController : Controller
         return View(book);
     }
 
+    [Authorize]
     [HttpGet]
     public IActionResult Create() => View();
 
+    [Authorize]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Book book)
     {
@@ -45,6 +48,7 @@ public class BooksController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize]
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
@@ -52,6 +56,7 @@ public class BooksController : Controller
         return book is null ? NotFound() : View(book);
     }
 
+    [Authorize]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(Book book)
     {
@@ -62,6 +67,7 @@ public class BooksController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
