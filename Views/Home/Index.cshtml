@@ -1,0 +1,70 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero-banner text-center mb-4">
+    <div class="mx-auto" style="max-width: 680px;">
+        <span class="hero-pill">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+            </svg>
+            Smart Book Catalog
+        </span>
+        <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.025em;">
+            គ្រប់គ្រងបញ្ជីសៀវភៅរបស់អ្នកដោយងាយស្រួល
+        </h1>
+        <p class="lead text-muted mb-4" style="font-size: 1.08rem;">
+            រៀបចំ ស្វែងរក បន្ថែម និងកែប្រែព័ត៌មានសៀវភៅ អ្នកនិពន្ធ និងតម្លៃ នៅក្នុងប្រព័ន្ធតែមួយដែលស្អាត និងរហ័ស។
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a asp-controller="Books" asp-action="Index" class="btn btn-brand px-4 py-2 d-inline-flex align-items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                </svg>
+                <span>មើលតារាងសៀវភៅ (Books)</span>
+            </a>
+            <a asp-controller="Books" asp-action="Create" class="btn btn-soft px-4 py-2 d-inline-flex align-items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/><path d="M12 5v14"/>
+                </svg>
+                <span>បន្ថែមសៀវភៅថ្មី</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="stat-icon indigo mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>
+                </svg>
+            </div>
+            <h5 class="fw-bold mb-2">រៀបចំមានរបៀបរៀបរយ</h5>
+            <p class="text-muted small mb-0">បង្ហាញបញ្ជីសៀវភៅ អ្នកនិពន្ធ និងតម្លៃក្នុងតារាងច្បាស់លាស់ ងាយស្រួលពិនិត្យ។</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="stat-icon sky mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+            </div>
+            <h5 class="fw-bold mb-2">ស្វែងរករហ័សទាន់ចិត្ត</h5>
+            <p class="text-muted small mb-0">ស្វែងរកសៀវភៅតាមចំណងជើង ឬឈ្មោះអ្នកនិពន្ធបានភ្លាមៗដោយមិនចាំបាច់រកម្តងមួយៗ។</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="stat-icon emerald mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                </svg>
+            </div>
+            <h5 class="fw-bold mb-2">គ្រប់គ្រងពេញលេញ (CRUD)</h5>
+            <p class="text-muted small mb-0">បន្ថែម មើលព័ត៌មានលម្អិត កែប្រែ និងលុបទិន្នន័យភ្ជាប់ផ្ទាល់ជាមួយ MySQL Database។</p>
+        </div>
+    </div>
+</div>

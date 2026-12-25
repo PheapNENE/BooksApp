@@ -1,0 +1,63 @@
+@model BookApp.Models.Book
+@{
+    ViewData["Title"] = "Add New Book";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        <div class="mb-3">
+            <a asp-action="Index" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                <span>ត្រឡប់ទៅតារាងសៀវភៅ</span>
+            </a>
+        </div>
+
+        <div class="surface-card p-4 p-sm-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="stat-icon indigo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/><path d="M12 5v14"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">Add New Book</h3>
+                    <p class="text-muted small mb-0">បំពេញព័ត៌មានសៀវភៅថ្មីខាងក្រោម</p>
+                </div>
+            </div>
+
+            <form asp-action="Create" method="post">
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label">ចំណងជើងសៀវភៅ (Title)</label>
+                    <input asp-for="Title" class="form-control" placeholder="ឧ. Clean Architecture" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Author" class="form-label">អ្នកនិពន្ធ (Author)</label>
+                    <input asp-for="Author" class="form-control" placeholder="ឧ. Robert C. Martin" />
+                    <span asp-validation-for="Author" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Price" class="form-label">តម្លៃ (Price)</label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input asp-for="Price" type="number" step="0.01" min="1" max="500" class="form-control" placeholder="25.00" />
+                    </div>
+                    <span asp-validation-for="Price" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex gap-2 pt-2">
+                    <button type="submit" class="btn btn-brand px-4">Save Book</button>
+                    <a asp-action="Index" class="btn btn-soft px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

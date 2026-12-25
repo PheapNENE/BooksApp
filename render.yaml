@@ -1,0 +1,18 @@
+databases:
+  - name: booksapp-db
+    databaseName: bookapp_db
+    user: bookapp_user
+    plan: free
+
+services:
+  - type: web
+    name: booksapp
+    runtime: docker
+    plan: free
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: booksapp-db
+          property: connectionString
