@@ -1,56 +1,327 @@
 @model BookApp.Models.Book
 @{
-    ViewData["Title"] = "Book Details";
+    ViewData["Title"] = Model.Title;
     var initial = !string.IsNullOrWhiteSpace(Model.Title) ? Model.Title.Trim()[0].ToString().ToUpper() : "B";
+    var hasFile = Model.BookFile is not null;
+    var initialPage = ViewData["InitialPage"] is int p && p > 0 ? p : 1;
+    var isPhkaSrapoun = hasFile && (
+        Model.Title.Contains("ផ្កាស្រពោន", StringComparison.OrdinalIgnoreCase) ||
+        Model.BookFile!.FilePath.Contains("phka-srapoun", StringComparison.OrdinalIgnoreCase));
+
+    var chapters = new (string Label, string Subtitle, int Page)[]
+    {
+        ("ក្របសៀវភៅ", "និពន្ធដោយ នូ ហាច", 1),
+        ("អំពីប្រលោមលោក & ឧទ្ទិស", "ជម្រាបអ្នកអាន និងមាតិកា", 2),
+        ("រឿងផ្កាស្រពោន វគ្គទី ១", "ការធ្វើដំណើរតាមរថភ្លើងទៅបាត់ដំបង", 3),
+        ("រឿងផ្កាស្រពោន វគ្គទី ២", "យាយនួន នាងវិធាវី និងយាយផៃ", 7),
+        ("រឿងផ្កាស្រពោន វគ្គទី ៣", "ភូមិកំពង់ព្រះ និងគ្រួសារចិកប៊ុន-ថន", 13),
+        ("រឿងផ្កាស្រពោន វគ្គទី ៤", "ជំនួបក្រោមដើមស្វាយ និងរូបថតអនុស្សាវរីយ៍", 18),
+        ("រឿងផ្កាស្រពោន វគ្គទី ៥", "ឧបាយកលយាយនួន និងយាយចាន់", 21),
+        ("រឿងផ្កាស្រពោន វគ្គទី ៦", "ការចូលស្ដីដណ្ដឹងពីគ្រួសារណៃស៊ាន", 26),
+        ("រឿងផ្កាស្រពោន វគ្គទី ៧", "សំបុត្រជូនដំណឹង និងឆ្លើយតបគូជីវិត", 30),
+        ("រឿងផ្កាស្រពោន វគ្គទី ៨", "ដំណើរទៅកាន់ខេត្តសៀមរាប", 33),
+        ("រឿងផ្កាស្រពោន វគ្គទី ៩", "ដំណើរកម្សាន្តប្រាសាទអង្គរ និងការជួបណៃស៊ត", 37),
+        ("រឿងផ្កាស្រពោន វគ្គទី ១០", "ជំងឺធ្ងន់ធ្ងររបស់នាងវិធាវី", 42),
+        ("រឿងផ្កាស្រពោន វគ្គទី ១១", "ដំណើរចូលព្រៃរនាមរបស់ប៊ុន-ធឿន", 49),
+        ("រឿងផ្កាស្រពោន វគ្គទី ១២", "សំបុត្រចុងក្រោយរបស់នាងវិធាវី", 57),
+        ("ចប់ & ឯកសារយោង", "ទំព័របញ្ចប់នៃប្រលោមលោក", 60)
+    };
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-6 col-md-8">
-        <div class="mb-3">
-            <a asp-action="Index" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m15 18-6-6 6-6"/>
-                </svg>
-                <span>ត្រឡប់ទៅតារាងសៀវភៅ</span>
-            </a>
-        </div>
-
-        <div class="surface-card p-4 p-sm-5">
-            <div class="d-flex align-items-center gap-3 pb-4 mb-4 border-bottom">
-                <div class="book-avatar" style="width: 56px; height: 56px; font-size: 1.35rem; border-radius: 14px;">
-                    @initial
-                </div>
-                <div>
-                    <span class="badge bg-light text-secondary border mb-1">Book #@Model.Id</span>
-                    <h3 class="fw-bold mb-0">@Model.Title</h3>
-                </div>
+@if (!hasFile)
+{
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="mb-3">
+                <a asp-action="Index" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                    <span>ត្រឡប់ទៅតារាងសៀវភៅ</span>
+                </a>
             </div>
 
-            <div class="row g-3 mb-4">
-                <div class="col-sm-6">
-                    <div class="p-3 rounded-3 bg-light border">
-                        <div class="text-muted small mb-1">អ្នកនិពន្ធ (Author)</div>
-                        <div class="fw-semibold">@Model.Author</div>
+            <div class="surface-card p-4 p-sm-5">
+                <div class="d-flex align-items-center gap-3 pb-4 mb-4 border-bottom">
+                    <div class="book-avatar" style="width: 56px; height: 56px; font-size: 1.35rem; border-radius: 14px;">
+                        @initial
+                    </div>
+                    <div>
+                        <span class="badge bg-light text-secondary border mb-1">Book #@Model.Id</span>
+                        <h3 class="fw-bold mb-0">@Model.Title</h3>
                     </div>
                 </div>
-                <div class="col-sm-6">
-                    <div class="p-3 rounded-3 bg-light border">
-                        <div class="text-muted small mb-1">តម្លៃ (Price)</div>
-                        <div><span class="price-badge">$@Model.Price.ToString("0.00")</span></div>
-                    </div>
-                </div>
-            </div>
 
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
-                <div class="d-flex gap-2">
-                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-brand px-4">Edit Book</a>
-                    <a asp-action="Index" class="btn btn-soft">Back to List</a>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="text-muted small mb-1">អ្នកនិពន្ធ (Author)</div>
+                            <div class="fw-semibold">@Model.Author</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="text-muted small mb-1">តម្លៃ (Price)</div>
+                            <div><span class="price-badge">$@Model.Price.ToString("0.00")</span></div>
+                        </div>
+                    </div>
                 </div>
-                <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
-                      onsubmit="return confirm('តើអ្នកពិតជាចង់លុបសៀវភៅនេះមែនទេ?');">
-                    <button type="submit" class="action-btn delete py-2 px-3">Delete</button>
-                </form>
+
+                <div class="p-3 rounded-3 bg-light border text-muted small mb-4">
+                    សៀវភៅនេះមិនទាន់មានឯកសារ PDF ភ្ជាប់សម្រាប់អាននៅឡើយទេ។ អ្នកអាចចុច <strong>Edit Book</strong> ដើម្បីបញ្ចូលឯកសារ PDF។
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
+                    <div class="d-flex gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-brand px-4">Edit Book</a>
+                        <a asp-action="Index" class="btn btn-soft">Back to List</a>
+                    </div>
+                    <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('តើអ្នកពិតជាចង់លុបសៀវភៅនេះមែនទេ?');">
+                        <button type="submit" class="action-btn delete py-2 px-3">Delete</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
-</div>
+}
+else
+{
+    var file = Model.BookFile!;
+    var totalPages = file.TotalPages > 0 ? file.TotalPages : 60;
+
+    <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <a asp-action="Index" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"/>
+            </svg>
+            <span>ត្រឡប់ទៅតារាងសៀវភៅ</span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="action-btn edit">Edit Book</a>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline"
+                  onsubmit="return confirm('តើអ្នកពិតជាចង់លុបសៀវភៅនេះមែនទេ?');">
+                <button type="submit" class="action-btn delete">Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Top Book Info Summary -->
+    <div class="surface-card p-3 p-sm-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="book-avatar" style="width: 54px; height: 54px; font-size: 1.35rem; border-radius: 14px;">
+                    @initial
+                </div>
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="badge bg-light text-secondary border">Book #@Model.Id</span>
+                        @if (file.TotalPages > 0)
+                        {
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@file.TotalPages ទំព័រ</span>
+                        }
+                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                            ចូលមើល @file.ViewCount ដង
+                        </span>
+                    </div>
+                    <h3 class="fw-bold mb-1">@Model.Title</h3>
+                    <div class="text-muted small">
+                        អ្នកនិពន្ធ៖ <strong class="text-dark">@Model.Author</strong>
+                        <span class="mx-2">•</span>
+                        តម្លៃ៖ <span class="price-badge py-0 px-2" style="font-size: 0.8rem;">$@Model.Price.ToString("0.00")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" id="btnFullscreenReader" class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1 px-3 py-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+                    </svg>
+                    <span>មើលពេញអេក្រង់</span>
+                </button>
+                <a href="@file.FilePath" target="_blank" rel="noopener" class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1 px-3 py-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    </svg>
+                    <span>បើកផ្ទាំងថ្មី</span>
+                </a>
+                <a href="@file.FilePath" download="@file.FileName" class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1 px-3 py-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                    </svg>
+                    <span>ទាញយក PDF</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Viewing Table + Embedded PDF File Viewer -->
+    <div class="row g-4">
+        @if (isPhkaSrapoun)
+        {
+            <div class="col-lg-4">
+                <div class="surface-card overflow-hidden h-100 d-flex flex-column">
+                    <div class="p-3 px-4 border-bottom bg-light d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" class="text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                            </svg>
+                            <span class="fw-bold">តារាងមើលសាច់រឿង</span>
+                        </div>
+                        <span class="badge bg-white text-secondary border">១២ វគ្គ</span>
+                    </div>
+
+                    <div class="chapter-table-scroll">
+                        <table class="table chapter-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ផ្នែក / វគ្គ</th>
+                                    <th class="text-center">ទំព័រ</th>
+                                    <th class="text-end">សកម្មភាព</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var ch in chapters)
+                                {
+                                    var isActive = ch.Page == initialPage;
+                                    <tr class="chapter-row @(isActive ? "active" : "")" data-page="@ch.Page">
+                                        <td>
+                                            <div class="fw-semibold chapter-title">@ch.Label</div>
+                                            <div class="text-muted" style="font-size: 0.76rem;">@ch.Subtitle</div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-light text-dark border">@ch.Page</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <button type="button" class="action-btn view btn-jump-page" data-page="@ch.Page">
+                                                មើល
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="@(isPhkaSrapoun ? "col-lg-8" : "col-12")">
+            <div id="pdfReaderContainer" class="surface-card overflow-hidden pdf-reader-card">
+                <div class="pdf-toolbar px-3 py-2 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2 text-truncate" style="max-width: 340px;">
+                        <span class="pdf-badge">PDF</span>
+                        <span class="fw-semibold small text-truncate" title="@file.FileName">@file.FileName</span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" id="btnPrevPage" class="btn btn-soft btn-sm px-2 py-1" title="ទំព័រមុន">
+                            &#9664; មុន
+                        </button>
+                        <div class="d-inline-flex align-items-center gap-1 small">
+                            <span class="text-muted">ទំព័រ</span>
+                            <input type="number" id="pageNumberInput" min="1" max="@totalPages" value="@initialPage"
+                                   class="form-control form-control-sm text-center" style="width: 64px; padding: 0.2rem 0.35rem;" />
+                            @if (file.TotalPages > 0)
+                            {
+                                <span class="text-muted">/ @file.TotalPages</span>
+                            }
+                        </div>
+                        <button type="button" id="btnNextPage" class="btn btn-soft btn-sm px-2 py-1" title="ទំព័របន្ទាប់">
+                            បន្ទាប់ &#9654;
+                        </button>
+                    </div>
+                </div>
+
+                <div id="pdfFrameWrapper" class="pdf-frame-wrapper">
+                    <iframe id="pdfViewerFrame"
+                            class="pdf-viewer-frame"
+                            src="@($"{file.FilePath}?p={initialPage}#page={initialPage}&view=FitH")"
+                            title="@Model.Title PDF Reader">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+            (function () {
+                const baseUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(file.FilePath));
+                const maxPages = @totalPages;
+                let currentPage = @initialPage;
+
+                const wrapper = document.getElementById('pdfFrameWrapper');
+                const pageInput = document.getElementById('pageNumberInput');
+                const btnPrev = document.getElementById('btnPrevPage');
+                const btnNext = document.getElementById('btnNextPage');
+                const btnFullscreen = document.getElementById('btnFullscreenReader');
+                const readerContainer = document.getElementById('pdfReaderContainer');
+                const chapterRows = document.querySelectorAll('.chapter-row');
+
+                function updateActiveChapter(page) {
+                    let matchedRow = null;
+                    chapterRows.forEach(row => {
+                        row.classList.remove('active');
+                        const rowPage = parseInt(row.getAttribute('data-page'), 10);
+                        if (rowPage <= page) {
+                            matchedRow = row;
+                        }
+                    });
+                    if (matchedRow) {
+                        matchedRow.classList.add('active');
+                    }
+                }
+
+                function goToPage(page) {
+                    const target = Math.max(1, Math.min(maxPages, parseInt(page, 10) || 1));
+                    currentPage = target;
+                    pageInput.value = target;
+
+                    // Recreate iframe so Chromium/Edge/Firefox reliably jump to #page=N
+                    const nextSrc = `${baseUrl}?p=${target}#page=${target}&view=FitH`;
+                    wrapper.innerHTML = '';
+                    const iframe = document.createElement('iframe');
+                    iframe.id = 'pdfViewerFrame';
+                    iframe.className = 'pdf-viewer-frame';
+                    iframe.title = 'PDF Reader';
+                    iframe.src = nextSrc;
+                    wrapper.appendChild(iframe);
+
+                    updateActiveChapter(target);
+                }
+
+                document.querySelectorAll('.btn-jump-page, .chapter-row').forEach(el => {
+                    el.addEventListener('click', function (e) {
+                        if (el.classList.contains('chapter-row') && e.target.closest('.btn-jump-page')) {
+                            return;
+                        }
+                        const p = parseInt(this.getAttribute('data-page'), 10);
+                        if (p) goToPage(p);
+                    });
+                });
+
+                btnPrev?.addEventListener('click', () => {
+                    if (currentPage > 1) goToPage(currentPage - 1);
+                });
+
+                btnNext?.addEventListener('click', () => {
+                    if (currentPage < maxPages) goToPage(currentPage + 1);
+                });
+
+                pageInput?.addEventListener('change', function () {
+                    goToPage(this.value);
+                });
+
+                btnFullscreen?.addEventListener('click', () => {
+                    if (!document.fullscreenElement) {
+                        readerContainer.requestFullscreen?.();
+                    } else {
+                        document.exitFullscreen?.();
+                    }
+                });
+            })();
+        </script>
+    }
+}

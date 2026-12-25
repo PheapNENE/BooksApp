@@ -27,26 +27,32 @@
                 </div>
             </div>
 
-            <form asp-action="Create" method="post">
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
                 <div class="mb-3">
                     <label asp-for="Title" class="form-label">ចំណងជើងសៀវភៅ (Title)</label>
-                    <input asp-for="Title" class="form-control" placeholder="ឧ. Clean Architecture" />
+                    <input asp-for="Title" class="form-control" placeholder="ឧ. ផ្កាស្រពោន" />
                     <span asp-validation-for="Title" class="text-danger small"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="Author" class="form-label">អ្នកនិពន្ធ (Author)</label>
-                    <input asp-for="Author" class="form-control" placeholder="ឧ. Robert C. Martin" />
+                    <input asp-for="Author" class="form-control" placeholder="ឧ. នូ ហាច" />
                     <span asp-validation-for="Author" class="text-danger small"></span>
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-3">
                     <label asp-for="Price" class="form-label">តម្លៃ (Price)</label>
                     <div class="input-group">
                         <span class="input-group-text">$</span>
-                        <input asp-for="Price" type="number" step="0.01" min="1" max="500" class="form-control" placeholder="25.00" />
+                        <input asp-for="Price" type="number" step="0.01" min="1" max="500" class="form-control" placeholder="5.00" />
                     </div>
                     <span asp-validation-for="Price" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label for="pdfFile" class="form-label">ឯកសារសៀវភៅ PDF សម្រាប់អាន (Optional)</label>
+                    <input type="file" id="pdfFile" name="pdfFile" accept="application/pdf,.pdf" class="form-control" />
+                    <div class="text-muted mt-1" style="font-size: 0.78rem;">អាចបញ្ចូលឯកសារ PDF ដើម្បីបង្ហាញសម្រាប់អាននៅពេលចុចចូលមើល។</div>
                 </div>
 
                 <div class="d-flex gap-2 pt-2">

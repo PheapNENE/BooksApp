@@ -48,6 +48,44 @@ namespace BookApp.Migrations
                     b.ToTable("Books");
                 });
 
+            modelBuilder.Entity("BookApp.Models.BookFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<int>("TotalPages")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("ViewCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId")
+                        .IsUnique();
+
+                    b.ToTable("BookFiles");
+                });
+
             modelBuilder.Entity("BookApp.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -80,6 +118,22 @@ namespace BookApp.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("BookApp.Models.BookFile", b =>
+                {
+                    b.HasOne("BookApp.Models.Book", "Book")
+                        .WithOne("BookFile")
+                        .HasForeignKey("BookApp.Models.BookFile", "BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+                });
+
+            modelBuilder.Entity("BookApp.Models.Book", b =>
+                {
+                    b.Navigation("BookFile");
                 });
 #pragma warning restore 612, 618
         }

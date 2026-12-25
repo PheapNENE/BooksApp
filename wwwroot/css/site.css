@@ -561,3 +561,113 @@ body {
   align-items: center;
   justify-content: center;
 }
+
+/* Book File & PDF Reader */
+.book-title-link:hover {
+  color: var(--brand-primary) !important;
+}
+
+.read-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: linear-gradient(135deg, #eef2ff, #e0f2fe);
+  color: var(--brand-primary);
+  border: 1px solid #c7d2fe;
+  font-weight: 600;
+  font-size: 0.83rem;
+  padding: 0.35rem 0.78rem;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: all 0.16s ease;
+}
+
+.read-file-btn:hover {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(79, 70, 229, 0.22);
+}
+
+.chapter-table-scroll {
+  max-height: 760px;
+  overflow-y: auto;
+}
+
+.chapter-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: #f8fafc;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.chapter-table tbody td {
+  padding: 0.75rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.chapter-row {
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.chapter-row:hover {
+  background-color: #f8fafc;
+}
+
+.chapter-row.active {
+  background-color: #eef2ff;
+}
+
+.chapter-row.active .chapter-title {
+  color: var(--brand-primary);
+}
+
+.pdf-toolbar {
+  background: #f8fafc;
+}
+
+.pdf-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+}
+
+.pdf-frame-wrapper {
+  width: 100%;
+  height: 760px;
+  background: #334155;
+}
+
+.pdf-viewer-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+.pdf-reader-card:fullscreen {
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.pdf-reader-card:fullscreen .pdf-frame-wrapper {
+  flex: 1;
+  height: auto;
+}

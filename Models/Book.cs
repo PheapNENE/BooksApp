@@ -17,4 +17,6 @@ public class Book
     [Column(TypeName = "decimal(10,2)")]
     [Range(1, 500)]
     public decimal Price { get; set; }
+
+    public BookFile? BookFile { get; set; }
 }
