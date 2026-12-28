@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 using BookApp.Data;
 using BookApp.Models;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
@@ -366,6 +367,24 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Require authentication before serving static book PDF files under /books/*.pdf
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/books", StringComparison.OrdinalIgnoreCase) &&
+        context.Request.Path.Value?.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) == true)
+    {
+        var authResult = await context.AuthenticateAsync();
+        if (!authResult.Succeeded)
+        {
+            await context.ChallengeAsync();
+            return;
+        }
+    }
+
+    await next();
+});
+
 app.UseStaticFiles();
 
 // Recover gracefully if a stale Antiforgery cookie from an old deploy triggers HTTP 400 on POST

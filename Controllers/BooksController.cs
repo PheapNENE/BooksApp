@@ -48,6 +48,7 @@ public partial class BooksController : Controller
         return View(books);
     }
 
+    [Authorize]
     public async Task<IActionResult> Details(int id, int? page)
     {
         var book = await _db.Books
@@ -85,6 +86,7 @@ public partial class BooksController : Controller
         return View(book);
     }
 
+    [Authorize]
     [HttpGet]
     public async Task<IActionResult> Pdf(int id, bool download = false, string? mode = null)
     {
