@@ -8,114 +8,253 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@(ViewData["Title"] is string t && !string.IsNullOrEmpty(t) ? $"{t} - BookApp" : "BookApp")</title>
+    <script>
+        (function () {
+            try {
+                var savedMode = localStorage.getItem('bookapp-view-mode');
+                if (savedMode === 'mobile') {
+                    document.documentElement.classList.add('is-mobile-mode');
+                } else if (savedMode === 'desktop') {
+                    document.documentElement.classList.add('force-desktop-mode');
+                }
+            } catch (e) { }
+        })();
+    </script>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/BookApp.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header class="sticky-top">
-        <nav class="navbar navbar-expand-sm app-navbar py-2">
-            <div class="container">
-                <a class="navbar-brand brand-logo" asp-area="" asp-controller="Home" asp-action="Index">
-                    <span class="brand-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-                        </svg>
-                    </span>
-                    <span>BookApp</span>
-                </a>
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse" id="mainNavbar">
-                    <ul class="navbar-nav me-auto ms-sm-3 gap-1">
-                        <li class="nav-item">
-                            <a class="nav-link app-nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
-                               asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link app-nav-link @(currentController == "Books" ? "active" : "")"
-                               asp-area="" asp-controller="Books" asp-action="Index">Books</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link app-nav-link @(currentController == "Home" && currentAction == "Privacy" ? "active" : "")"
-                               asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                    <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            var displayName = User.Identity.Name ?? "User";
-                            var userInitial = !string.IsNullOrWhiteSpace(displayName) ? displayName.Trim()[0].ToString().ToUpper() : "U";
-                            var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
+    <div class="mobile-studio-bar" id="mobileStudioBar">
+        <div class="d-flex align-items-center gap-2">
+            <span class="studio-dot"></span>
+            <span class="fw-semibold small">ទម្រង់ទូរសព្ទ (Mobile Mode)</span>
+        </div>
+        <button type="button" class="btn-exit-mobile-mode" data-toggle-view-mode>
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>
+            </svg>
+            <span>ប្ដូរទៅកុំព្យូទ័រ</span>
+        </button>
+    </div>
 
-                            <a asp-controller="Books" asp-action="Create" class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M5 12h14"/><path d="M12 5v14"/>
+    <div class="app-shell" id="appShell">
+        <div class="phone-notch-bar" aria-hidden="true">
+            <span class="phone-speaker"></span>
+        </div>
+
+        <div class="app-scroll-area">
+            <header class="sticky-top app-header">
+                <nav class="navbar navbar-expand-sm app-navbar py-2">
+                    <div class="container app-container">
+                        <a class="navbar-brand brand-logo" asp-area="" asp-controller="Home" asp-action="Index">
+                            <span class="brand-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
                                 </svg>
-                                <span>Add Book</span>
-                            </a>
+                            </span>
+                            <span>BookApp</span>
+                        </a>
 
-                            <div class="dropdown">
-                                <button class="user-menu-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <span class="user-avatar-sm">@userInitial</span>
-                                    <span class="d-none d-md-inline">@displayName</span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 mt-2" style="min-width: 210px;">
-                                    <li class="px-3 py-2 border-bottom">
-                                        <div class="fw-semibold text-dark small">@displayName</div>
-                                        @if (!string.IsNullOrEmpty(userEmail))
-                                        {
-                                            <div class="text-muted" style="font-size: 0.78rem;">@userEmail</div>
-                                        }
-                                    </li>
-                                    <li class="p-1">
-                                        <form asp-controller="Account" asp-action="Logout" method="post">
-                                            <button type="submit" class="dropdown-item rounded-2 text-danger d-flex align-items-center gap-2 py-2 small fw-medium">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
-                                                </svg>
-                                                <span>ចាកចេញ (Logout)</span>
-                                            </button>
-                                        </form>
-                                    </li>
-                                </ul>
+                        <div class="d-flex align-items-center gap-2 ms-auto order-sm-last">
+                            <button type="button"
+                                    class="view-mode-toggle-btn"
+                                    id="btnToggleViewMode"
+                                    data-toggle-view-mode
+                                    title="ប្ដូរទម្រង់ទូរសព្ទ / កុំព្យូទ័រ">
+                                <span class="mode-icon-mobile">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>
+                                    </svg>
+                                </span>
+                                <span class="mode-icon-desktop d-none">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>
+                                    </svg>
+                                </span>
+                                <span class="mode-toggle-label">Mobile</span>
+                            </button>
+
+                            <button class="navbar-toggler border-0 desktop-only-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar"
+                                    aria-expanded="false" aria-label="Toggle navigation">
+                                <span class="navbar-toggler-icon"></span>
+                            </button>
+                        </div>
+
+                        <div class="navbar-collapse collapse desktop-nav-collapse" id="mainNavbar">
+                            <ul class="navbar-nav me-auto ms-sm-3 gap-1">
+                                <li class="nav-item">
+                                    <a class="nav-link app-nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
+                                       asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link app-nav-link @(currentController == "Books" ? "active" : "")"
+                                       asp-area="" asp-controller="Books" asp-action="Index">Books</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link app-nav-link @(currentController == "Home" && currentAction == "Privacy" ? "active" : "")"
+                                       asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                                </li>
+                            </ul>
+                            <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0 me-sm-2 desktop-auth-actions">
+                                @if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    var displayName = User.Identity.Name ?? "User";
+                                    var userInitial = !string.IsNullOrWhiteSpace(displayName) ? displayName.Trim()[0].ToString().ToUpper() : "U";
+                                    var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
+
+                                    <a asp-controller="Books" asp-action="Create" class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M5 12h14"/><path d="M12 5v14"/>
+                                        </svg>
+                                        <span>Add Book</span>
+                                    </a>
+
+                                    <div class="dropdown">
+                                        <button class="user-menu-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <span class="user-avatar-sm">@userInitial</span>
+                                            <span class="d-none d-md-inline user-name-text">@displayName</span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 mt-2" style="min-width: 210px;">
+                                            <li class="px-3 py-2 border-bottom">
+                                                <div class="fw-semibold text-dark small">@displayName</div>
+                                                @if (!string.IsNullOrEmpty(userEmail))
+                                                {
+                                                    <div class="text-muted" style="font-size: 0.78rem;">@userEmail</div>
+                                                }
+                                            </li>
+                                            <li class="p-1">
+                                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                                    <button type="submit" class="dropdown-item rounded-2 text-danger d-flex align-items-center gap-2 py-2 small fw-medium">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+                                                        </svg>
+                                                        <span>ចាកចេញ (Logout)</span>
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Account" asp-action="Login"
+                                       class="btn btn-soft btn-sm @(currentController == "Account" && currentAction == "Login" ? "border-primary text-primary" : "")">
+                                        Login
+                                    </a>
+                                    <a asp-controller="Account" asp-action="Register"
+                                       class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>
+                                        </svg>
+                                        <span>Sign Up</span>
+                                    </a>
+                                }
                             </div>
-                        }
-                        else
+                        </div>
+                    </div>
+                </nav>
+            </header>
+
+            <div class="container app-container py-4 app-main-wrap">
+                <main role="main">
+                    @RenderBody()
+                </main>
+            </div>
+
+            <footer class="app-footer">
+                <div class="container app-container d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span>&copy; 2026 <strong>BookApp</strong> &mdash; Book Management System</span>
+                    <a class="text-decoration-none text-muted" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy Policy</a>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="mobile-bottom-nav" aria-label="ម៉ឺនុយទូរសព្ទ">
+            <a asp-area="" asp-controller="Home" asp-action="Index"
+               class="mobile-nav-item @(currentController == "Home" && currentAction == "Index" ? "active" : "")">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                <span>ទំព័រដើម</span>
+            </a>
+
+            <a asp-area="" asp-controller="Books" asp-action="Index"
+               class="mobile-nav-item @(currentController == "Books" && currentAction != "Create" ? "active" : "")">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                </svg>
+                <span>សៀវភៅ</span>
+            </a>
+
+            <a asp-area="" asp-controller="Books" asp-action="Create"
+               class="mobile-nav-item mobile-nav-add @(currentController == "Books" && currentAction == "Create" ? "active" : "")">
+                <span class="mobile-add-pill">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/><path d="M12 5v14"/>
+                    </svg>
+                </span>
+                <span>បន្ថែម</span>
+            </a>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                var mName = User.Identity.Name ?? "User";
+                var mInitial = !string.IsNullOrWhiteSpace(mName) ? mName.Trim()[0].ToString().ToUpper() : "U";
+                <button type="button" class="mobile-nav-item border-0 bg-transparent" id="btnOpenMobileAccount">
+                    <span class="mobile-nav-avatar">@mInitial</span>
+                    <span>គណនី</span>
+                </button>
+            }
+            else
+            {
+                <a asp-area="" asp-controller="Account" asp-action="Login"
+                   class="mobile-nav-item @(currentController == "Account" ? "active" : "")">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <span>ចូលគណនី</span>
+                </a>
+            }
+        </nav>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            var sheetName = User.Identity.Name ?? "User";
+            var sheetInitial = !string.IsNullOrWhiteSpace(sheetName) ? sheetName.Trim()[0].ToString().ToUpper() : "U";
+            var sheetEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
+
+            <div class="mobile-sheet-backdrop" id="mobileAccountBackdrop"></div>
+            <div class="mobile-account-sheet" id="mobileAccountSheet" aria-hidden="true">
+                <div class="mobile-sheet-handle"></div>
+                <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+                    <span class="user-avatar-sm" style="width: 44px; height: 44px; font-size: 1.05rem;">@sheetInitial</span>
+                    <div class="overflow-hidden">
+                        <div class="fw-bold text-dark text-truncate">@sheetName</div>
+                        @if (!string.IsNullOrEmpty(sheetEmail))
                         {
-                            <a asp-controller="Account" asp-action="Login"
-                               class="btn btn-soft btn-sm @(currentController == "Account" && currentAction == "Login" ? "border-primary text-primary" : "")">
-                                Login
-                            </a>
-                            <a asp-controller="Account" asp-action="Register"
-                               class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>
-                                </svg>
-                                <span>Sign Up</span>
-                            </a>
+                            <div class="text-muted small text-truncate">@sheetEmail</div>
                         }
                     </div>
                 </div>
+                <div class="d-grid gap-2">
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy" class="btn btn-soft d-flex align-items-center justify-content-center gap-2">
+                        <span>គោលការណ៍ឯកជនភាព (Privacy Policy)</span>
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-grid">
+                        <button type="submit" class="btn btn-danger rounded-3 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+                            </svg>
+                            <span>ចាកចេញពីគណនី (Logout)</span>
+                        </button>
+                    </form>
+                </div>
             </div>
-        </nav>
-    </header>
-
-    <div class="container py-4">
-        <main role="main">
-            @RenderBody()
-        </main>
+        }
     </div>
-
-    <footer class="app-footer">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center">
-            <span>&copy; 2026 <strong>BookApp</strong> &mdash; Book Management System</span>
-            <a class="text-decoration-none text-muted" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy Policy</a>
-        </div>
-    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

@@ -3,6 +3,8 @@
     ViewData["Title"] = Model.Title;
     var initial = !string.IsNullOrWhiteSpace(Model.Title) ? Model.Title.Trim()[0].ToString().ToUpper() : "B";
     var hasFile = Model.BookFile is not null;
+    var displayLang = !string.IsNullOrWhiteSpace(Model.Language) ? Model.Language : "ខ្មែរ";
+    var displayPages = Model.TotalPages > 0 ? Model.TotalPages : (Model.BookFile?.TotalPages is > 0 ? Model.BookFile.TotalPages : 0);
     var initialPage = ViewData["InitialPage"] is int p && p > 0 ? p : 1;
     var isPhkaSrapoun = hasFile && (
         Model.Title.Contains("ផ្កាស្រពោន", StringComparison.OrdinalIgnoreCase) ||
@@ -53,16 +55,22 @@
                 </div>
 
                 <div class="row g-3 mb-4">
-                    <div class="col-sm-6">
-                        <div class="p-3 rounded-3 bg-light border">
+                    <div class="col-sm-4">
+                        <div class="p-3 rounded-3 bg-light border h-100">
                             <div class="text-muted small mb-1">អ្នកនិពន្ធ (Author)</div>
                             <div class="fw-semibold">@Model.Author</div>
                         </div>
                     </div>
-                    <div class="col-sm-6">
-                        <div class="p-3 rounded-3 bg-light border">
-                            <div class="text-muted small mb-1">តម្លៃ (Price)</div>
-                            <div><span class="price-badge">$@Model.Price.ToString("0.00")</span></div>
+                    <div class="col-sm-4">
+                        <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="text-muted small mb-1">ភាសា (Language)</div>
+                            <div><span class="lang-badge">@displayLang</span></div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="text-muted small mb-1">ចំនួនទំព័រ (Pages)</div>
+                            <div><span class="pages-badge">@(displayPages > 0 ? $"{displayPages} ទំព័រ" : "-")</span></div>
                         </div>
                     </div>
                 </div>
@@ -88,7 +96,7 @@
 else
 {
     var file = Model.BookFile!;
-    var totalPages = file.TotalPages > 0 ? file.TotalPages : 60;
+    var totalPages = displayPages > 0 ? displayPages : 60;
 
     <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <a asp-action="Index" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1">
@@ -116,37 +124,37 @@ else
                 <div>
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                         <span class="badge bg-light text-secondary border">Book #@Model.Id</span>
-                        @if (file.TotalPages > 0)
-                        {
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@file.TotalPages ទំព័រ</span>
-                        }
+                        <span class="lang-badge">@displayLang</span>
+                        <span class="pages-badge">@totalPages ទំព័រ</span>
                         <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
-                            ចូលមើល @file.ViewCount ដង
+                            ចូលអាន @file.ViewCount ដង
                         </span>
                     </div>
                     <h3 class="fw-bold mb-1">@Model.Title</h3>
                     <div class="text-muted small">
                         អ្នកនិពន្ធ៖ <strong class="text-dark">@Model.Author</strong>
                         <span class="mx-2">•</span>
-                        តម្លៃ៖ <span class="price-badge py-0 px-2" style="font-size: 0.8rem;">$@Model.Price.ToString("0.00")</span>
+                        ភាសា៖ <strong class="text-dark">@displayLang</strong>
+                        <span class="mx-2">•</span>
+                        ចំនួនទំព័រ៖ <strong class="text-dark">@totalPages ទំព័រ</strong>
                     </div>
                 </div>
             </div>
 
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <button type="button" id="btnFullscreenReader" class="btn btn-brand btn-sm d-inline-flex align-items-center gap-1 px-3 py-2">
+            <div class="d-flex flex-wrap align-items-center gap-2 reader-top-actions">
+                <button type="button" id="btnFullscreenReader" class="btn btn-brand btn-sm d-inline-flex align-items-center justify-content-center gap-1 px-3 py-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
                     </svg>
                     <span>មើលពេញអេក្រង់</span>
                 </button>
-                <a href="@file.FilePath" target="_blank" rel="noopener" class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1 px-3 py-2">
+                <a href="@file.FilePath" target="_blank" rel="noopener" class="btn btn-soft btn-sm d-inline-flex align-items-center justify-content-center gap-1 px-3 py-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
                     </svg>
                     <span>បើកផ្ទាំងថ្មី</span>
                 </a>
-                <a href="@file.FilePath" download="@file.FileName" class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1 px-3 py-2">
+                <a href="@file.FilePath" download="@file.FileName" class="btn btn-soft btn-sm d-inline-flex align-items-center justify-content-center gap-1 px-3 py-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
                     </svg>
@@ -157,22 +165,30 @@ else
     </div>
 
     <!-- Viewing Table + Embedded PDF File Viewer -->
-    <div class="row g-4">
+    <div class="row g-4 reader-layout-row">
         @if (isPhkaSrapoun)
         {
-            <div class="col-lg-4">
-                <div class="surface-card overflow-hidden h-100 d-flex flex-column">
-                    <div class="p-3 px-4 border-bottom bg-light d-flex justify-content-between align-items-center">
+            <div class="col-lg-4 reader-chapters-col">
+                <div class="surface-card overflow-hidden h-100 d-flex flex-column chapter-card" id="chapterCard">
+                    <button type="button"
+                            class="p-3 px-4 border-bottom bg-light d-flex justify-content-between align-items-center w-100 border-0 text-start chapter-card-header"
+                            id="btnToggleChapters"
+                            aria-expanded="false">
                         <div class="d-flex align-items-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" class="text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
                             </svg>
-                            <span class="fw-bold">តារាងមើលសាច់រឿង</span>
+                            <span class="fw-bold text-dark">តារាងមើលសាច់រឿង</span>
                         </div>
-                        <span class="badge bg-white text-secondary border">១២ វគ្គ</span>
-                    </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-white text-secondary border">១២ វគ្គ</span>
+                            <svg class="chapter-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </div>
+                    </button>
 
-                    <div class="chapter-table-scroll">
+                    <div class="chapter-table-scroll" id="chapterTableCollapse">
                         <table class="table chapter-table mb-0">
                             <thead>
                                 <tr>
@@ -259,6 +275,13 @@ else
                 const btnFullscreen = document.getElementById('btnFullscreenReader');
                 const readerContainer = document.getElementById('pdfReaderContainer');
                 const chapterRows = document.querySelectorAll('.chapter-row');
+                const chapterCard = document.getElementById('chapterCard');
+                const btnToggleChapters = document.getElementById('btnToggleChapters');
+
+                btnToggleChapters?.addEventListener('click', () => {
+                    const isOpen = chapterCard.classList.toggle('chapters-open');
+                    btnToggleChapters.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
 
                 function updateActiveChapter(page) {
                     let matchedRow = null;
@@ -298,7 +321,14 @@ else
                             return;
                         }
                         const p = parseInt(this.getAttribute('data-page'), 10);
-                        if (p) goToPage(p);
+                        if (p) {
+                            goToPage(p);
+                            if (chapterCard?.classList.contains('chapters-open')) {
+                                chapterCard.classList.remove('chapters-open');
+                                btnToggleChapters?.setAttribute('aria-expanded', 'false');
+                                readerContainer?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }
+                        }
                     });
                 });
 

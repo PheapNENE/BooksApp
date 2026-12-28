@@ -26,7 +26,10 @@ public class BooksController : Controller
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim().ToLower();
-            query = query.Where(b => b.Title.ToLower().Contains(term) || b.Author.ToLower().Contains(term));
+            query = query.Where(b =>
+                b.Title.ToLower().Contains(term) ||
+                b.Author.ToLower().Contains(term) ||
+                b.Language.ToLower().Contains(term));
         }
 
         var books = await query.OrderByDescending(b => b.Id).ToListAsync();
@@ -45,12 +48,14 @@ public class BooksController : Controller
         // Automatically attach Phka Srapoun PDF if the book matches "ផ្កាស្រពោន" and has no file yet
         if (book.BookFile is null && book.Title.Contains("ផ្កាស្រពោន", StringComparison.OrdinalIgnoreCase))
         {
+            var pages = book.TotalPages > 1 ? book.TotalPages : 60;
+            if (book.TotalPages <= 1) book.TotalPages = pages;
             book.BookFile = new BookFile
             {
                 BookId = book.Id,
                 FileName = "ប្រលោមលោក រឿងផ្កាស្រពោន - នូ ហាច.pdf",
                 FilePath = "/books/phka-srapoun.pdf",
-                TotalPages = 60,
+                TotalPages = pages,
                 ViewCount = 1,
                 UploadedAt = DateTime.UtcNow
             };
@@ -93,7 +98,7 @@ public class BooksController : Controller
                 BookId = book.Id,
                 FileName = Path.GetFileName(pdfFile.FileName),
                 FilePath = savedPath,
-                TotalPages = 0,
+                TotalPages = book.TotalPages,
                 ViewCount = 0,
                 UploadedAt = DateTime.UtcNow
             });
@@ -101,12 +106,17 @@ public class BooksController : Controller
         }
         else if (book.Title.Contains("ផ្កាស្រពោន", StringComparison.OrdinalIgnoreCase))
         {
+            var pages = book.TotalPages > 1 ? book.TotalPages : 60;
+            if (book.TotalPages <= 1)
+            {
+                book.TotalPages = pages;
+            }
             _db.BookFiles.Add(new BookFile
             {
                 BookId = book.Id,
                 FileName = "ប្រលោមលោក រឿងផ្កាស្រពោន - នូ ហាច.pdf",
                 FilePath = "/books/phka-srapoun.pdf",
-                TotalPages = 60,
+                TotalPages = pages,
                 ViewCount = 0,
                 UploadedAt = DateTime.UtcNow
             });
@@ -145,28 +155,35 @@ public class BooksController : Controller
         _db.Books.Update(book);
         await _db.SaveChangesAsync();
 
+        var existingFile = await _db.BookFiles.FirstOrDefaultAsync(bf => bf.BookId == book.Id);
+
         if (pdfFile is { Length: > 0 })
         {
             var savedPath = await SavePdfFileAsync(pdfFile);
-            var existing = await _db.BookFiles.FirstOrDefaultAsync(bf => bf.BookId == book.Id);
-            if (existing is null)
+            if (existingFile is null)
             {
                 _db.BookFiles.Add(new BookFile
                 {
                     BookId = book.Id,
                     FileName = Path.GetFileName(pdfFile.FileName),
                     FilePath = savedPath,
-                    TotalPages = 0,
+                    TotalPages = book.TotalPages,
                     ViewCount = 0,
                     UploadedAt = DateTime.UtcNow
                 });
             }
             else
             {
-                existing.FileName = Path.GetFileName(pdfFile.FileName);
-                existing.FilePath = savedPath;
-                existing.UploadedAt = DateTime.UtcNow;
+                existingFile.FileName = Path.GetFileName(pdfFile.FileName);
+                existingFile.FilePath = savedPath;
+                existingFile.TotalPages = book.TotalPages;
+                existingFile.UploadedAt = DateTime.UtcNow;
             }
+            await _db.SaveChangesAsync();
+        }
+        else if (existingFile is not null && existingFile.TotalPages != book.TotalPages)
+        {
+            existingFile.TotalPages = book.TotalPages;
             await _db.SaveChangesAsync();
         }
 

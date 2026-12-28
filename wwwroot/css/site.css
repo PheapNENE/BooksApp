@@ -23,11 +23,28 @@ html {
 }
 
 body {
-  margin-bottom: 76px;
+  margin: 0;
+  min-height: 100vh;
   background-color: var(--surface-bg);
   color: var(--text-main);
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-scroll-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main-wrap {
+  flex: 1;
 }
 
 /* Navbar */
@@ -115,7 +132,7 @@ body {
   color: var(--text-main);
 }
 
-.btn:focus, .btn:active:focus, .form-control:focus {
+.btn:focus, .btn:active:focus, .form-control:focus, .form-select:focus {
   box-shadow: 0 0 0 0.22rem rgba(79, 70, 229, 0.18);
   border-color: var(--brand-primary);
 }
@@ -215,15 +232,30 @@ body {
   flex-shrink: 0;
 }
 
-.price-badge {
-  display: inline-block;
+.lang-badge {
+  display: inline-flex;
+  align-items: center;
+  background-color: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 0.26rem 0.68rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.pages-badge {
+  display: inline-flex;
+  align-items: center;
   background-color: #ecfdf5;
   color: #047857;
   border: 1px solid #a7f3d0;
   font-weight: 600;
-  font-size: 0.88rem;
-  padding: 0.3rem 0.7rem;
+  font-size: 0.82rem;
+  padding: 0.26rem 0.68rem;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
 .action-btn {
@@ -258,7 +290,8 @@ body {
 .action-btn.delete:hover { background-color: #ffe4e6; }
 
 /* Forms */
-.form-control {
+.form-control,
+.form-select {
   border-radius: 10px;
   border: 1px solid #cbd5e1;
   padding: 0.62rem 0.9rem;
@@ -270,6 +303,11 @@ body {
   border-color: #cbd5e1;
   color: var(--text-muted);
   font-weight: 600;
+}
+
+.input-group-text.input-group-suffix {
+  border-radius: 0 10px 10px 0;
+  font-size: 0.86rem;
 }
 
 .form-label {
@@ -335,10 +373,9 @@ body {
 
 /* Footer */
 .app-footer {
-  position: absolute;
-  bottom: 0;
   width: 100%;
-  height: 60px;
+  min-height: 60px;
+  padding: 0.9rem 0;
   display: flex;
   align-items: center;
   background: #fff;
@@ -670,4 +707,633 @@ body {
 .pdf-reader-card:fullscreen .pdf-frame-wrapper {
   flex: 1;
   height: auto;
+}
+
+/* =========================================================
+   MOBILE MODE & PHONE RESPONSIVE EXPERIENCE
+   ========================================================= */
+
+/* Default Desktop Visibility */
+.mobile-studio-bar,
+.phone-notch-bar,
+.mobile-bottom-nav,
+.mobile-book-list,
+.chapter-chevron,
+.mobile-sheet-backdrop,
+.mobile-account-sheet {
+  display: none;
+}
+
+.chapter-card-header {
+  cursor: default;
+}
+
+/* Navbar Mode Switch Button */
+.view-mode-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
+  border: 1px solid #c7d2fe;
+  border-radius: 999px;
+  padding: 0.34rem 0.78rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.view-mode-toggle-btn:hover {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.22);
+}
+
+.view-mode-toggle-btn.is-active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #fff;
+}
+
+.view-mode-toggle-btn.is-active:hover {
+  background: #1e293b;
+  border-color: #1e293b;
+}
+
+/* Desktop Phone Frame Preview when Mobile Mode is toggled ON */
+@media (min-width: 768px) {
+  html.is-mobile-mode body {
+    background: radial-gradient(circle at top left, #e0e7ff 0%, #e2e8f0 50%, #dbeafe 100%);
+    padding: 14px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+  }
+
+  html.is-mobile-mode .mobile-studio-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 416px;
+    background: rgba(15, 23, 42, 0.9);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    padding: 0.45rem 0.65rem 0.45rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  }
+
+  .studio-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+  }
+
+  .btn-exit-mobile-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    padding: 0.26rem 0.7rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .btn-exit-mobile-mode:hover {
+    background: rgba(255, 255, 255, 0.26);
+  }
+
+  html.is-mobile-mode .app-shell {
+    width: 100%;
+    max-width: 416px;
+    height: min(830px, calc(100vh - 82px));
+    min-height: 560px;
+    background: var(--surface-bg);
+    border: 10px solid #0f172a;
+    border-radius: 38px;
+    box-shadow: 0 28px 65px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.4);
+    overflow: hidden;
+    position: relative;
+  }
+
+  html.is-mobile-mode .phone-notch-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    background: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
+    flex-shrink: 0;
+  }
+
+  .phone-speaker {
+    width: 58px;
+    height: 5px;
+    border-radius: 999px;
+    background: #cbd5e1;
+  }
+
+  html.is-mobile-mode .app-scroll-area {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  /* Override Bootstrap desktop grid columns inside 416px Mobile Mode shell */
+  html.is-mobile-mode .app-container {
+    max-width: 100% !important;
+    padding-left: 0.95rem !important;
+    padding-right: 0.95rem !important;
+  }
+
+  html.is-mobile-mode .app-main-wrap .row:not(.stats-grid-row) > [class*="col-"] {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  html.is-mobile-mode .auth-showcase {
+    display: none !important;
+  }
+}
+
+/* Mobile Bottom Navigation & Sheet Base Components */
+.mobile-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18rem;
+  padding: 0.45rem 0.25rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.mobile-nav-item:hover,
+.mobile-nav-item.active {
+  color: var(--brand-primary);
+}
+
+.mobile-add-pill {
+  width: 34px;
+  height: 28px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(79, 70, 229, 0.28);
+}
+
+.mobile-nav-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mobile Book Card Design */
+.mobile-book-card {
+  padding: 0.95rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  background: #fff;
+  transition: background-color 0.14s ease;
+}
+
+.mobile-book-card:last-child {
+  border-bottom: none;
+}
+
+.mobile-book-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mobile-pdf-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #eef2ff;
+  color: var(--brand-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.16rem 0.55rem;
+  border-radius: 6px;
+}
+
+.mobile-book-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* Mobile Account Slide-up Sheet */
+.mobile-sheet-backdrop.open {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
+  z-index: 1050;
+}
+
+.mobile-account-sheet.open {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 22px 22px 0 0;
+  padding: 0.75rem 1.25rem 1.4rem;
+  box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.16);
+  z-index: 1055;
+  animation: mobileSheetSlideUp 0.2s ease-out;
+}
+
+.mobile-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  margin: 0 auto 0.9rem;
+}
+
+@keyframes mobileSheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Shared Mobile Component Rules — Option 1: Explicit Desktop Mobile Mode (`html.is-mobile-mode`) */
+html.is-mobile-mode .desktop-nav-collapse,
+html.is-mobile-mode .desktop-only-toggler,
+html.is-mobile-mode .desktop-book-table,
+html.is-mobile-mode .header-add-btn,
+html.is-mobile-mode .stat-label-en {
+  display: none !important;
+}
+
+html.is-mobile-mode .mobile-book-list {
+  display: block;
+}
+
+html.is-mobile-mode .mobile-bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  z-index: 1040;
+}
+
+html.is-mobile-mode .app-main-wrap {
+  padding-top: 1rem !important;
+  padding-bottom: 1.25rem !important;
+}
+
+html.is-mobile-mode .brand-logo {
+  font-size: 1.06rem;
+}
+
+html.is-mobile-mode .brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+html.is-mobile-mode .hero-banner {
+  padding: 1.85rem 1.15rem;
+  border-radius: 18px;
+}
+
+html.is-mobile-mode .hero-banner h1 {
+  font-size: 1.55rem;
+}
+
+html.is-mobile-mode .hero-banner .lead {
+  font-size: 0.95rem !important;
+}
+
+html.is-mobile-mode .hero-banner .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+html.is-mobile-mode .stats-grid-row {
+  --bs-gutter-x: 0.5rem;
+}
+
+html.is-mobile-mode .stats-grid-row .stat-card {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.75rem 0.7rem;
+  border-radius: 12px;
+}
+
+html.is-mobile-mode .stats-grid-row .stat-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+
+html.is-mobile-mode .stats-grid-row .stat-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+html.is-mobile-mode .stats-grid-row .stat-label {
+  font-size: 0.72rem;
+  margin-bottom: 0.05rem;
+}
+
+html.is-mobile-mode .stats-grid-row .stat-value {
+  font-size: 1.05rem;
+}
+
+html.is-mobile-mode .catalog-search-bar {
+  padding: 0.75rem 0.9rem !important;
+}
+
+html.is-mobile-mode .catalog-search-form {
+  max-width: 100% !important;
+  width: 100%;
+}
+
+html.is-mobile-mode .auth-section {
+  min-height: auto;
+  padding: 0.35rem 0;
+}
+
+html.is-mobile-mode .auth-form-pane {
+  padding: 1.5rem 1.2rem;
+}
+
+html.is-mobile-mode .surface-card.p-4.p-sm-5 {
+  padding: 1.35rem !important;
+}
+
+html.is-mobile-mode .form-control,
+html.is-mobile-mode .form-select {
+  font-size: 16px;
+}
+
+html.is-mobile-mode .chapter-card-header {
+  cursor: pointer;
+}
+
+html.is-mobile-mode .chapter-chevron {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+html.is-mobile-mode .chapter-card.chapters-open .chapter-chevron {
+  transform: rotate(180deg);
+}
+
+html.is-mobile-mode #chapterTableCollapse {
+  display: none;
+  max-height: 300px;
+}
+
+html.is-mobile-mode .chapter-card.chapters-open #chapterTableCollapse {
+  display: block;
+}
+
+html.is-mobile-mode .reader-top-actions {
+  width: 100%;
+}
+
+html.is-mobile-mode .reader-top-actions .btn {
+  flex: 1 1 auto;
+}
+
+html.is-mobile-mode .pdf-frame-wrapper {
+  height: 480px;
+}
+
+html.is-mobile-mode .app-footer {
+  font-size: 0.78rem;
+  padding: 0.75rem 0;
+  text-align: center;
+}
+
+html.is-mobile-mode .app-footer .app-container {
+  justify-content: center !important;
+}
+
+/* Shared Mobile Component Rules — Option 2: Native Phone Screen (< 768px unless forced desktop) */
+@media (max-width: 767.98px) {
+  html:not(.force-desktop-mode) .desktop-nav-collapse,
+  html:not(.force-desktop-mode) .desktop-only-toggler,
+  html:not(.force-desktop-mode) .desktop-book-table,
+  html:not(.force-desktop-mode) .header-add-btn,
+  html:not(.force-desktop-mode) .stat-label-en {
+    display: none !important;
+  }
+
+  html:not(.force-desktop-mode) .app-shell {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html:not(.force-desktop-mode) .mobile-book-list {
+    display: block;
+  }
+
+  html:not(.force-desktop-mode) .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-subtle);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.05);
+    z-index: 1040;
+  }
+
+  html:not(.force-desktop-mode) .mobile-sheet-backdrop.open {
+    position: fixed;
+  }
+
+  html:not(.force-desktop-mode) .mobile-account-sheet.open {
+    position: fixed;
+    padding-bottom: calc(1.4rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  html:not(.force-desktop-mode) .app-main-wrap {
+    padding-top: 1rem !important;
+    padding-bottom: 1.25rem !important;
+  }
+
+  html:not(.force-desktop-mode) .brand-logo {
+    font-size: 1.08rem;
+  }
+
+  html:not(.force-desktop-mode) .brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  html:not(.force-desktop-mode) .hero-banner {
+    padding: 1.85rem 1.15rem;
+    border-radius: 18px;
+  }
+
+  html:not(.force-desktop-mode) .hero-banner h1 {
+    font-size: 1.6rem;
+  }
+
+  html:not(.force-desktop-mode) .hero-banner .lead {
+    font-size: 0.96rem !important;
+  }
+
+  html:not(.force-desktop-mode) .hero-banner .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  html:not(.force-desktop-mode) .stats-grid-row {
+    --bs-gutter-x: 0.5rem;
+  }
+
+  html:not(.force-desktop-mode) .stats-grid-row .stat-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 0.75rem 0.7rem;
+    border-radius: 12px;
+  }
+
+  html:not(.force-desktop-mode) .stats-grid-row .stat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  html:not(.force-desktop-mode) .stats-grid-row .stat-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  html:not(.force-desktop-mode) .stats-grid-row .stat-label {
+    font-size: 0.72rem;
+    margin-bottom: 0.05rem;
+  }
+
+  html:not(.force-desktop-mode) .stats-grid-row .stat-value {
+    font-size: 1.05rem;
+  }
+
+  html:not(.force-desktop-mode) .catalog-search-bar {
+    padding: 0.75rem 0.9rem !important;
+  }
+
+  html:not(.force-desktop-mode) .catalog-search-form {
+    max-width: 100% !important;
+    width: 100%;
+  }
+
+  html:not(.force-desktop-mode) .auth-section {
+    min-height: auto;
+    padding: 0.35rem 0;
+  }
+
+  html:not(.force-desktop-mode) .auth-form-pane {
+    padding: 1.5rem 1.2rem;
+  }
+
+  html:not(.force-desktop-mode) .surface-card.p-4.p-sm-5 {
+    padding: 1.35rem !important;
+  }
+
+  html:not(.force-desktop-mode) .form-control,
+  html:not(.force-desktop-mode) .form-select {
+    font-size: 16px;
+  }
+
+  html:not(.force-desktop-mode) .chapter-card-header {
+    cursor: pointer;
+  }
+
+  html:not(.force-desktop-mode) .chapter-chevron {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+
+  html:not(.force-desktop-mode) .chapter-card.chapters-open .chapter-chevron {
+    transform: rotate(180deg);
+  }
+
+  html:not(.force-desktop-mode) #chapterTableCollapse {
+    display: none;
+    max-height: 300px;
+  }
+
+  html:not(.force-desktop-mode) .chapter-card.chapters-open #chapterTableCollapse {
+    display: block;
+  }
+
+  html:not(.force-desktop-mode) .reader-top-actions {
+    width: 100%;
+  }
+
+  html:not(.force-desktop-mode) .reader-top-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  html:not(.force-desktop-mode) .pdf-frame-wrapper {
+    height: 62vh;
+    min-height: 420px;
+  }
+
+  html:not(.force-desktop-mode) .app-footer {
+    font-size: 0.78rem;
+    padding: 0.75rem 0;
+    text-align: center;
+  }
+
+  html:not(.force-desktop-mode) .app-footer .app-container {
+    justify-content: center !important;
+  }
 }

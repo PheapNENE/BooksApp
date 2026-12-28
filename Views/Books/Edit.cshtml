@@ -42,13 +42,37 @@
                     <span asp-validation-for="Author" class="text-danger small"></span>
                 </div>
 
-                <div class="mb-3">
-                    <label asp-for="Price" class="form-label">តម្លៃ (Price)</label>
-                    <div class="input-group">
-                        <span class="input-group-text">$</span>
-                        <input asp-for="Price" type="number" step="0.01" min="1" max="500" class="form-control" />
+                @{
+                    var presetLanguages = new[] { "ខ្មែរ", "អង់គ្លេស", "ខ្មែរ - អង់គ្លេស", "បារាំង", "ចិន", "ជប៉ុន", "ផ្សេងៗ" };
+                    var hasCustomLang = !string.IsNullOrWhiteSpace(Model.Language) && !presetLanguages.Contains(Model.Language);
+                }
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label asp-for="Language" class="form-label">ភាសាសៀវភៅ (Language)</label>
+                        <select asp-for="Language" class="form-select">
+                            @if (hasCustomLang)
+                            {
+                                <option value="@Model.Language">@Model.Language</option>
+                            }
+                            <option value="ខ្មែរ">ខ្មែរ (Khmer)</option>
+                            <option value="អង់គ្លេស">អង់គ្លេស (English)</option>
+                            <option value="ខ្មែរ - អង់គ្លេស">ខ្មែរ - អង់គ្លេស</option>
+                            <option value="បារាំង">បារាំង (Français)</option>
+                            <option value="ចិន">ចិន (中文)</option>
+                            <option value="ជប៉ុន">ជប៉ុន (日本語)</option>
+                            <option value="ផ្សេងៗ">ផ្សេងៗ (Other)</option>
+                        </select>
+                        <span asp-validation-for="Language" class="text-danger small"></span>
                     </div>
-                    <span asp-validation-for="Price" class="text-danger small"></span>
+
+                    <div class="col-sm-6">
+                        <label asp-for="TotalPages" class="form-label">ចំនួនទំព័រ (Total Pages)</label>
+                        <div class="input-group">
+                            <input asp-for="TotalPages" type="number" min="1" max="10000" class="form-control" />
+                            <span class="input-group-text input-group-suffix">ទំព័រ</span>
+                        </div>
+                        <span asp-validation-for="TotalPages" class="text-danger small"></span>
+                    </div>
                 </div>
 
                 <div class="mb-4">
