@@ -19,6 +19,10 @@ public class BookFile
 
     public int ViewCount { get; set; }
 
+    public bool HasStoredData { get; set; }
+
+    public long FileSize { get; set; }
+
     public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
 
     public Book? Book { get; set; }

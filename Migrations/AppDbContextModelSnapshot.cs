@@ -74,6 +74,12 @@ namespace BookApp.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("varchar(300)");
 
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("HasStoredData")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<int>("TotalPages")
                         .HasColumnType("int");
 
@@ -89,6 +95,34 @@ namespace BookApp.Migrations
                         .IsUnique();
 
                     b.ToTable("BookFiles");
+                });
+
+            modelBuilder.Entity("BookApp.Models.BookFileContent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<byte[]>("FileData")
+                        .IsRequired()
+                        .HasColumnType("longblob");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId")
+                        .IsUnique();
+
+                    b.ToTable("BookFileContents");
                 });
 
             modelBuilder.Entity("BookApp.Models.User", b =>
@@ -130,6 +164,17 @@ namespace BookApp.Migrations
                     b.HasOne("BookApp.Models.Book", "Book")
                         .WithOne("BookFile")
                         .HasForeignKey("BookApp.Models.BookFile", "BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+                });
+
+            modelBuilder.Entity("BookApp.Models.BookFileContent", b =>
+                {
+                    b.HasOne("BookApp.Models.Book", "Book")
+                        .WithOne()
+                        .HasForeignKey("BookApp.Models.BookFileContent", "BookId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

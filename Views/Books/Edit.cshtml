@@ -1,6 +1,7 @@
 @model BookApp.Models.Book
 @{
     ViewData["Title"] = "Edit Book";
+    var isFileAvailable = ViewData["IsFileAvailable"] is bool ok && ok;
 }
 
 <div class="row justify-content-center">
@@ -68,7 +69,7 @@
                     <div class="col-sm-6">
                         <label asp-for="TotalPages" class="form-label">ចំនួនទំព័រ (Total Pages)</label>
                         <div class="input-group">
-                            <input asp-for="TotalPages" type="number" min="1" max="10000" class="form-control" />
+                            <input asp-for="TotalPages" id="totalPagesInput" type="number" min="1" max="10000" class="form-control" />
                             <span class="input-group-text input-group-suffix">ទំព័រ</span>
                         </div>
                         <span asp-validation-for="TotalPages" class="text-danger small"></span>
@@ -77,14 +78,26 @@
 
                 <div class="mb-4">
                     <label for="pdfFile" class="form-label">ឯកសារសៀវភៅ PDF (Optional)</label>
-                    @if (Model.BookFile is not null)
+                    @if (Model.BookFile is not null && isFileAvailable)
                     {
                         <div class="small text-success mb-2">
-                            ឯកសារបច្ចុប្បន្ន៖ <strong>@Model.BookFile.FileName</strong>
+                            ឯកសារបច្ចុប្បន្ន៖ <strong>@Model.BookFile.FileName</strong> (អាចបើកអានបានធម្មតា)
+                        </div>
+                    }
+                    else if (Model.BookFile is not null && !isFileAvailable)
+                    {
+                        <div class="alert alert-warning py-2 px-3 small mb-2">
+                            ឯកសារចាស់ <strong>@Model.BookFile.FileName</strong> ត្រូវបានបាត់បង់ពេល Server រីស្តាត។ សូមជ្រើសរើសឯកសារ PDF បញ្ចូលម្ដងទៀត (ឥឡូវប្រព័ន្ធរក្សាទុកក្នុង Database មិនបាត់ទៀតទេ)។
                         </div>
                     }
                     <input type="file" id="pdfFile" name="pdfFile" accept="application/pdf,.pdf" class="form-control" />
-                    <div class="text-muted mt-1" style="font-size: 0.78rem;">ជ្រើសរើសឯកសារ PDF ថ្មី ប្រសិនបើអ្នកចង់ផ្លាស់ប្តូរ ឬបន្ថែមឯកសារសម្រាប់អាន។</div>
+                    <div id="pdfDetectHint" class="text-muted mt-1" style="font-size: 0.78rem;">
+                        ជ្រើសរើសឯកសារ PDF ថ្មី ប្រសិនបើអ្នកចង់ផ្លាស់ប្តូរ ឬបន្ថែមឯកសារសម្រាប់អាន។
+                    </div>
+                    @if (ViewData.ModelState["pdfFile"]?.Errors.Count > 0)
+                    {
+                        <div class="text-danger small mt-1">@ViewData.ModelState["pdfFile"]!.Errors[0].ErrorMessage</div>
+                    }
                 </div>
 
                 <div class="d-flex gap-2 pt-2">
@@ -98,4 +111,41 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const fileInput = document.getElementById('pdfFile');
+            const pagesInput = document.getElementById('totalPagesInput');
+            const hint = document.getElementById('pdfDetectHint');
+
+            fileInput?.addEventListener('change', async function () {
+                const file = this.files && this.files[0];
+                if (!file) return;
+
+                try {
+                    const buf = await file.arrayBuffer();
+                    const bytes = new Uint8Array(buf);
+                    let text = '';
+                    const chunk = 32768;
+                    for (let i = 0; i < bytes.length; i += chunk) {
+                        text += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+                    }
+                    let maxCount = 0;
+                    const treeMatches = text.matchAll(/\/Type\s*\/Pages\b(?:(?!endobj)[\s\S]){0,600}?\/Count\s+(\d+)/g);
+                    for (const m of treeMatches) {
+                        const n = parseInt(m[1], 10);
+                        if (n > maxCount) maxCount = n;
+                    }
+                    const leafMatches = text.match(/\/Type\s*\/Page\b(?!s)/g);
+                    const detected = Math.max(maxCount, leafMatches ? leafMatches.length : 0);
+                    if (detected > 0) {
+                        pagesInput.value = detected;
+                        if (hint) {
+                            hint.className = 'text-success mt-1';
+                            hint.textContent = `បានរកឃើញចំនួន ${detected} ទំព័រ ពីឯកសារ "${file.name}" ដោយស្វ័យប្រវត្តិ។`;
+                        }
+                    }
+                } catch { }
+            });
+        })();
+    </script>
 }

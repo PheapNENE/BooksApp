@@ -2,13 +2,18 @@
 @{
     ViewData["Title"] = Model.Title;
     var initial = !string.IsNullOrWhiteSpace(Model.Title) ? Model.Title.Trim()[0].ToString().ToUpper() : "B";
-    var hasFile = Model.BookFile is not null;
+    var hasFileRecord = Model.BookFile is not null;
+    var isFileAvailable = ViewData["IsFileAvailable"] is bool ok && ok;
     var displayLang = !string.IsNullOrWhiteSpace(Model.Language) ? Model.Language : "ខ្មែរ";
     var displayPages = Model.TotalPages > 0 ? Model.TotalPages : (Model.BookFile?.TotalPages is > 0 ? Model.BookFile.TotalPages : 0);
     var initialPage = ViewData["InitialPage"] is int p && p > 0 ? p : 1;
-    var isPhkaSrapoun = hasFile && (
+    var isPhkaSrapoun = isFileAvailable && (
         Model.Title.Contains("ផ្កាស្រពោន", StringComparison.OrdinalIgnoreCase) ||
-        Model.BookFile!.FilePath.Contains("phka-srapoun", StringComparison.OrdinalIgnoreCase));
+        (Model.BookFile?.FilePath.Contains("phka-srapoun", StringComparison.OrdinalIgnoreCase) ?? false));
+
+    var pdfViewUrl = Url.Action("Pdf", "Books", new { id = Model.Id })!;
+    var pdfStreamUrl = Url.Action("Pdf", "Books", new { id = Model.Id, mode = "stream" })!;
+    var pdfDownloadUrl = Url.Action("Pdf", "Books", new { id = Model.Id, download = true })!;
 
     var chapters = new (string Label, string Subtitle, int Page)[]
     {
@@ -30,10 +35,32 @@
     };
 }
 
-@if (!hasFile)
+@if (TempData["SuccessMessage"] is string successMsg)
+{
+    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 d-flex align-items-center gap-2 mb-4" role="alert">
+        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>
+        </svg>
+        <div>@successMsg</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMsg)
+{
+    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 d-flex align-items-center gap-2 mb-4" role="alert">
+        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+        </svg>
+        <div>@errorMsg</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!isFileAvailable)
 {
     <div class="row justify-content-center">
-        <div class="col-lg-6 col-md-8">
+        <div class="col-lg-7 col-md-9">
             <div class="mb-3">
                 <a asp-action="Index" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -75,13 +102,63 @@
                     </div>
                 </div>
 
-                <div class="p-3 rounded-3 bg-light border text-muted small mb-4">
-                    សៀវភៅនេះមិនទាន់មានឯកសារ PDF ភ្ជាប់សម្រាប់អាននៅឡើយទេ។ អ្នកអាចចុច <strong>Edit Book</strong> ដើម្បីបញ្ចូលឯកសារ PDF។
-                </div>
+                @if (hasFileRecord)
+                {
+                    <div class="missing-pdf-box p-3 p-sm-4 rounded-3 mb-4">
+                        <div class="d-flex align-items-start gap-2 mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="flex-shrink-0 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+                            </svg>
+                            <div>
+                                <div class="fw-bold mb-1">រកមិនឃើញឯកសារ PDF ចាស់នៅលើ Server (@Model.BookFile!.FileName)</div>
+                                <div class="small">
+                                    ឯកសារពីមុនត្រូវបានរក្សាទុកតែក្នុង Folder បណ្ដោះអាសន្ន ហើយត្រូវបានបាត់បង់ពេល Server រីស្តាត ឬ Deploy ថ្មី។
+                                    សូមជ្រើសរើសឯកសារ PDF បញ្ចូលម្ដងទៀត — <strong>ឥឡូវប្រព័ន្ធរក្សាទុកក្នុង Database ដោយផ្ទាល់ មិនបាត់ទៀតទេ!</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-action="UploadPdf" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="mt-3 pt-3 border-top border-warning-subtle">
+                                <label for="quickPdfFile" class="form-label small fw-bold mb-2">ជ្រើសរើសឯកសារ PDF ដើម្បីបើកអានភ្លាមៗ៖</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <input type="file" id="quickPdfFile" name="pdfFile" accept="application/pdf,.pdf" required class="form-control flex-grow-1" style="min-width: 220px;" />
+                                    <button type="submit" class="btn btn-brand px-4">បញ្ចូល & អានឥឡូវនេះ</button>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="mt-3 pt-2">
+                                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Books", new { id = Model.Id })" class="btn btn-brand btn-sm px-3">
+                                    ចូលគណនីដើម្បីបញ្ចូលឯកសារ PDF ឡើងវិញ
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="p-3 p-sm-4 rounded-3 bg-light border mb-4">
+                        <div class="text-muted small mb-2">
+                            សៀវភៅនេះមិនទាន់មានឯកសារ PDF ភ្ជាប់សម្រាប់អាននៅឡើយទេ។
+                        </div>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-action="UploadPdf" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="mt-2">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <input type="file" id="quickPdfFile" name="pdfFile" accept="application/pdf,.pdf" required class="form-control flex-grow-1" style="min-width: 220px;" />
+                                    <button type="submit" class="btn btn-brand px-4">បញ្ចូល PDF សម្រាប់អាន</button>
+                                </div>
+                            </form>
+                        }
+                    </div>
+                }
 
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
                     <div class="d-flex gap-2">
-                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-brand px-4">Edit Book</a>
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-soft px-4">Edit Book</a>
                         <a asp-action="Index" class="btn btn-soft">Back to List</a>
                     </div>
                     <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
@@ -125,7 +202,7 @@ else
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                         <span class="badge bg-light text-secondary border">Book #@Model.Id</span>
                         <span class="lang-badge">@displayLang</span>
-                        <span class="pages-badge">@totalPages ទំព័រ</span>
+                        <span class="pages-badge" id="badgeTotalPages">@totalPages ទំព័រ</span>
                         <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
                             ចូលអាន @file.ViewCount ដង
                         </span>
@@ -136,7 +213,7 @@ else
                         <span class="mx-2">•</span>
                         ភាសា៖ <strong class="text-dark">@displayLang</strong>
                         <span class="mx-2">•</span>
-                        ចំនួនទំព័រ៖ <strong class="text-dark">@totalPages ទំព័រ</strong>
+                        ចំនួនទំព័រ៖ <strong class="text-dark" id="summaryTotalPages">@totalPages ទំព័រ</strong>
                     </div>
                 </div>
             </div>
@@ -148,13 +225,13 @@ else
                     </svg>
                     <span>មើលពេញអេក្រង់</span>
                 </button>
-                <a href="@file.FilePath" target="_blank" rel="noopener" class="btn btn-soft btn-sm d-inline-flex align-items-center justify-content-center gap-1 px-3 py-2">
+                <a href="@pdfViewUrl" target="_blank" rel="noopener" class="btn btn-soft btn-sm d-inline-flex align-items-center justify-content-center gap-1 px-3 py-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
                     </svg>
                     <span>បើកផ្ទាំងថ្មី</span>
                 </a>
-                <a href="@file.FilePath" download="@file.FileName" class="btn btn-soft btn-sm d-inline-flex align-items-center justify-content-center gap-1 px-3 py-2">
+                <a href="@pdfDownloadUrl" class="btn btn-soft btn-sm d-inline-flex align-items-center justify-content-center gap-1 px-3 py-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
                     </svg>
@@ -164,7 +241,7 @@ else
         </div>
     </div>
 
-    <!-- Viewing Table + Embedded PDF File Viewer -->
+    <!-- Viewing Table + Built-in Universal PDF Reader -->
     <div class="row g-4 reader-layout-row">
         @if (isPhkaSrapoun)
         {
@@ -226,57 +303,82 @@ else
         <div class="@(isPhkaSrapoun ? "col-lg-8" : "col-12")">
             <div id="pdfReaderContainer" class="surface-card overflow-hidden pdf-reader-card">
                 <div class="pdf-toolbar px-3 py-2 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div class="d-flex align-items-center gap-2 text-truncate" style="max-width: 340px;">
+                    <div class="d-flex align-items-center gap-2 text-truncate" style="max-width: 280px;">
                         <span class="pdf-badge">PDF</span>
                         <span class="fw-semibold small text-truncate" title="@file.FileName">@file.FileName</span>
                     </div>
 
-                    <div class="d-flex align-items-center gap-2">
-                        <button type="button" id="btnPrevPage" class="btn btn-soft btn-sm px-2 py-1" title="ទំព័រមុន">
-                            &#9664; មុន
-                        </button>
-                        <div class="d-inline-flex align-items-center gap-1 small">
-                            <span class="text-muted">ទំព័រ</span>
-                            <input type="number" id="pageNumberInput" min="1" max="@totalPages" value="@initialPage"
-                                   class="form-control form-control-sm text-center" style="width: 64px; padding: 0.2rem 0.35rem;" />
-                            @if (file.TotalPages > 0)
-                            {
-                                <span class="text-muted">/ @file.TotalPages</span>
-                            }
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <div class="d-inline-flex align-items-center gap-1" id="zoomControlsGroup">
+                            <button type="button" id="btnZoomOut" class="btn btn-soft btn-sm px-2 py-1" title="បង្រួម">−</button>
+                            <span id="zoomLevelLabel" class="small text-muted fw-semibold text-center" style="min-width: 44px;">100%</span>
+                            <button type="button" id="btnZoomIn" class="btn btn-soft btn-sm px-2 py-1" title="ពង្រីក">+</button>
                         </div>
-                        <button type="button" id="btnNextPage" class="btn btn-soft btn-sm px-2 py-1" title="ទំព័របន្ទាប់">
-                            បន្ទាប់ &#9654;
-                        </button>
+
+                        <div class="d-inline-flex align-items-center gap-1">
+                            <button type="button" id="btnPrevPage" class="btn btn-soft btn-sm px-2 py-1" title="ទំព័រមុន">
+                                &#9664; មុន
+                            </button>
+                            <div class="d-inline-flex align-items-center gap-1 small">
+                                <span class="text-muted">ទំព័រ</span>
+                                <input type="number" id="pageNumberInput" min="1" max="@(totalPages > 1 ? totalPages : 10000)" value="@initialPage"
+                                       class="form-control form-control-sm text-center" style="width: 64px; padding: 0.2rem 0.35rem;" />
+                                <span class="text-muted" id="totalPagesLabel">/ @totalPages</span>
+                            </div>
+                            <button type="button" id="btnNextPage" class="btn btn-soft btn-sm px-2 py-1" title="ទំព័របន្ទាប់">
+                                បន្ទាប់ &#9654;
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 <div id="pdfFrameWrapper" class="pdf-frame-wrapper">
-                    <iframe id="pdfViewerFrame"
-                            class="pdf-viewer-frame"
-                            src="@($"{file.FilePath}?p={initialPage}#page={initialPage}&view=FitH")"
-                            title="@Model.Title PDF Reader">
-                    </iframe>
+                    <div id="pdfLoadingState" class="pdf-loading-state">
+                        <div class="spinner-border text-light spinner-border-sm" role="status"></div>
+                        <span>កំពុងបើកសៀវភៅ PDF...</span>
+                    </div>
+                    <div id="pdfCanvasScroller" class="pdf-canvas-scroller d-none"></div>
                 </div>
             </div>
         </div>
     </div>
 
     @section Scripts {
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
         <script>
             (function () {
-                const baseUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(file.FilePath));
-                const maxPages = @totalPages;
+                const viewUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(pdfViewUrl));
+                const streamUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(pdfStreamUrl));
+                let maxPages = @totalPages;
                 let currentPage = @initialPage;
 
                 const wrapper = document.getElementById('pdfFrameWrapper');
+                const loadingState = document.getElementById('pdfLoadingState');
+                const scroller = document.getElementById('pdfCanvasScroller');
                 const pageInput = document.getElementById('pageNumberInput');
+                const totalPagesLabel = document.getElementById('totalPagesLabel');
+                const badgeTotalPages = document.getElementById('badgeTotalPages');
+                const summaryTotalPages = document.getElementById('summaryTotalPages');
                 const btnPrev = document.getElementById('btnPrevPage');
                 const btnNext = document.getElementById('btnNextPage');
+                const btnZoomIn = document.getElementById('btnZoomIn');
+                const btnZoomOut = document.getElementById('btnZoomOut');
+                const zoomLabel = document.getElementById('zoomLevelLabel');
+                const zoomGroup = document.getElementById('zoomControlsGroup');
                 const btnFullscreen = document.getElementById('btnFullscreenReader');
                 const readerContainer = document.getElementById('pdfReaderContainer');
                 const chapterRows = document.querySelectorAll('.chapter-row');
                 const chapterCard = document.getElementById('chapterCard');
                 const btnToggleChapters = document.getElementById('btnToggleChapters');
+
+                let pdfDoc = null;
+                let usingIframeFallback = false;
+                let zoomFactor = 1.0;
+                let defaultAspect = 1 / 1.4142; // A4 fallback
+                let pageObserver = null;
+                let renderGeneration = 0;
+                const renderedPages = new Set();
+                const renderingPages = new Set();
 
                 btnToggleChapters?.addEventListener('click', () => {
                     const isOpen = chapterCard.classList.toggle('chapters-open');
@@ -297,23 +399,176 @@ else
                     }
                 }
 
-                function goToPage(page) {
-                    const target = Math.max(1, Math.min(maxPages, parseInt(page, 10) || 1));
-                    currentPage = target;
-                    pageInput.value = target;
+                function syncMaxPages(numPages) {
+                    if (!numPages || numPages < 1) return;
+                    maxPages = numPages;
+                    if (pageInput) pageInput.max = String(numPages);
+                    if (totalPagesLabel) totalPagesLabel.textContent = `/ ${numPages}`;
+                    if (badgeTotalPages) badgeTotalPages.textContent = `${numPages} ទំព័រ`;
+                    if (summaryTotalPages) summaryTotalPages.textContent = `${numPages} ទំព័រ`;
+                }
 
-                    // Recreate iframe so Chromium/Edge/Firefox reliably jump to #page=N
-                    const nextSrc = `${baseUrl}?p=${target}#page=${target}&view=FitH`;
-                    wrapper.innerHTML = '';
-                    const iframe = document.createElement('iframe');
+                function activateIframeFallback(page) {
+                    usingIframeFallback = true;
+                    loadingState?.classList.add('d-none');
+                    scroller?.classList.add('d-none');
+                    zoomGroup?.classList.add('d-none');
+
+                    const target = Math.max(1, page || 1);
+                    const nextSrc = `${viewUrl}?p=${target}#page=${target}&view=FitH`;
+                    let iframe = document.getElementById('pdfViewerFrame');
+                    if (iframe) iframe.remove();
+
+                    iframe = document.createElement('iframe');
                     iframe.id = 'pdfViewerFrame';
                     iframe.className = 'pdf-viewer-frame';
                     iframe.title = 'PDF Reader';
                     iframe.src = nextSrc;
                     wrapper.appendChild(iframe);
-
-                    updateActiveChapter(target);
                 }
+
+                function computeSlotWidth() {
+                    const avail = Math.max(260, (scroller.clientWidth || wrapper.clientWidth || 720) - 28);
+                    const baseWidth = Math.min(avail, 860);
+                    return Math.round(baseWidth * zoomFactor);
+                }
+
+                async function renderPageIntoSlot(pageNum, gen) {
+                    if (!pdfDoc || gen !== renderGeneration) return;
+                    if (renderedPages.has(pageNum) || renderingPages.has(pageNum)) return;
+
+                    const slot = scroller.querySelector(`.pdf-page-slot[data-page-num="${pageNum}"]`);
+                    if (!slot) return;
+
+                    renderingPages.add(pageNum);
+                    try {
+                        const page = await pdfDoc.getPage(pageNum);
+                        if (gen !== renderGeneration) return;
+
+                        const unscaled = page.getViewport({ scale: 1 });
+                        const targetWidth = computeSlotWidth();
+                        const scale = targetWidth / unscaled.width;
+                        const viewport = page.getViewport({ scale });
+                        const dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+
+                        slot.style.width = `${Math.round(viewport.width)}px`;
+                        slot.style.height = `${Math.round(viewport.height)}px`;
+
+                        const canvas = document.createElement('canvas');
+                        canvas.className = 'pdf-page-canvas';
+                        canvas.width = Math.floor(viewport.width * dpr);
+                        canvas.height = Math.floor(viewport.height * dpr);
+                        canvas.style.width = `${Math.round(viewport.width)}px`;
+                        canvas.style.height = `${Math.round(viewport.height)}px`;
+
+                        const ctx = canvas.getContext('2d', { alpha: false });
+                        ctx.scale(dpr, dpr);
+
+                        await page.render({ canvasContext: ctx, viewport }).promise;
+                        if (gen !== renderGeneration) return;
+
+                        slot.innerHTML = '';
+                        slot.appendChild(canvas);
+                        renderedPages.add(pageNum);
+                    } catch {
+                    } finally {
+                        renderingPages.delete(pageNum);
+                    }
+                }
+
+                function buildPageSlots() {
+                    if (!pdfDoc) return;
+                    renderGeneration++;
+                    const gen = renderGeneration;
+                    renderedPages.clear();
+                    renderingPages.clear();
+                    pageObserver?.disconnect();
+
+                    scroller.innerHTML = '';
+                    const slotWidth = computeSlotWidth();
+                    const slotHeight = Math.round(slotWidth / defaultAspect);
+
+                    const frag = document.createDocumentFragment();
+                    for (let i = 1; i <= pdfDoc.numPages; i++) {
+                        const slot = document.createElement('div');
+                        slot.className = 'pdf-page-slot';
+                        slot.setAttribute('data-page-num', String(i));
+                        slot.style.width = `${slotWidth}px`;
+                        slot.style.height = `${slotHeight}px`;
+                        slot.innerHTML = `<span class="pdf-page-placeholder">ទំព័រ ${i}</span>`;
+                        frag.appendChild(slot);
+                    }
+                    scroller.appendChild(frag);
+
+                    pageObserver = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                const num = parseInt(entry.target.getAttribute('data-page-num'), 10);
+                                if (num) renderPageIntoSlot(num, gen);
+                            }
+                        });
+                    }, {
+                        root: scroller,
+                        rootMargin: '700px 0px'
+                    });
+
+                    scroller.querySelectorAll('.pdf-page-slot').forEach(slot => pageObserver.observe(slot));
+                }
+
+                function goToPage(page, smooth = false) {
+                    const upper = maxPages > 1 ? maxPages : 10000;
+                    const target = Math.max(1, Math.min(upper, parseInt(page, 10) || 1));
+                    currentPage = target;
+                    if (pageInput) pageInput.value = target;
+                    updateActiveChapter(target);
+
+                    if (usingIframeFallback) {
+                        activateIframeFallback(target);
+                        return;
+                    }
+
+                    const slot = scroller?.querySelector(`.pdf-page-slot[data-page-num="${target}"]`);
+                    if (slot) {
+                        scroller.scrollTo({
+                            top: Math.max(0, slot.offsetTop - 12),
+                            behavior: smooth ? 'smooth' : 'auto'
+                        });
+                        renderPageIntoSlot(target, renderGeneration);
+                    }
+                }
+
+                scroller?.addEventListener('scroll', () => {
+                    if (usingIframeFallback || !pdfDoc) return;
+                    const mid = scroller.scrollTop + scroller.clientHeight * 0.35;
+                    const slots = scroller.querySelectorAll('.pdf-page-slot');
+                    let active = 1;
+                    for (let i = 0; i < slots.length; i++) {
+                        if (slots[i].offsetTop <= mid) {
+                            active = i + 1;
+                        } else {
+                            break;
+                        }
+                    }
+                    if (active !== currentPage) {
+                        currentPage = active;
+                        if (pageInput && document.activeElement !== pageInput) {
+                            pageInput.value = active;
+                        }
+                        updateActiveChapter(active);
+                    }
+                }, { passive: true });
+
+                function setZoom(nextZoom) {
+                    if (usingIframeFallback || !pdfDoc) return;
+                    const keepPage = currentPage;
+                    zoomFactor = Math.max(0.6, Math.min(2.5, Math.round(nextZoom * 100) / 100));
+                    if (zoomLabel) zoomLabel.textContent = `${Math.round(zoomFactor * 100)}%`;
+                    buildPageSlots();
+                    goToPage(keepPage, false);
+                }
+
+                btnZoomIn?.addEventListener('click', () => setZoom(zoomFactor + 0.2));
+                btnZoomOut?.addEventListener('click', () => setZoom(zoomFactor - 0.2));
 
                 document.querySelectorAll('.btn-jump-page, .chapter-row').forEach(el => {
                     el.addEventListener('click', function (e) {
@@ -322,7 +577,7 @@ else
                         }
                         const p = parseInt(this.getAttribute('data-page'), 10);
                         if (p) {
-                            goToPage(p);
+                            goToPage(p, true);
                             if (chapterCard?.classList.contains('chapters-open')) {
                                 chapterCard.classList.remove('chapters-open');
                                 btnToggleChapters?.setAttribute('aria-expanded', 'false');
@@ -333,15 +588,16 @@ else
                 });
 
                 btnPrev?.addEventListener('click', () => {
-                    if (currentPage > 1) goToPage(currentPage - 1);
+                    if (currentPage > 1) goToPage(currentPage - 1, true);
                 });
 
                 btnNext?.addEventListener('click', () => {
-                    if (currentPage < maxPages) goToPage(currentPage + 1);
+                    const upper = maxPages > 1 ? maxPages : 10000;
+                    if (currentPage < upper) goToPage(currentPage + 1, true);
                 });
 
                 pageInput?.addEventListener('change', function () {
-                    goToPage(this.value);
+                    goToPage(this.value, false);
                 });
 
                 btnFullscreen?.addEventListener('click', () => {
@@ -351,6 +607,55 @@ else
                         document.exitFullscreen?.();
                     }
                 });
+
+                let resizeTimer = null;
+                window.addEventListener('resize', () => {
+                    if (usingIframeFallback || !pdfDoc) return;
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(() => {
+                        const keepPage = currentPage;
+                        buildPageSlots();
+                        goToPage(keepPage, false);
+                    }, 220);
+                });
+
+                async function initPdfReader() {
+                    if (!window.pdfjsLib) {
+                        activateIframeFallback(currentPage);
+                        return;
+                    }
+
+                    try {
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+                            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+                        pdfDoc = await window.pdfjsLib.getDocument({
+                            url: streamUrl,
+                            cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+                            cMapPacked: true,
+                            standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/'
+                        }).promise;
+
+                        syncMaxPages(pdfDoc.numPages);
+
+                        const firstPage = await pdfDoc.getPage(1);
+                        const vp = firstPage.getViewport({ scale: 1 });
+                        if (vp.width > 0 && vp.height > 0) {
+                            defaultAspect = vp.width / vp.height;
+                        }
+
+                        loadingState?.classList.add('d-none');
+                        scroller?.classList.remove('d-none');
+
+                        buildPageSlots();
+                        goToPage(currentPage, false);
+                    } catch (err) {
+                        console.warn('PDF.js reader failed, falling back to browser PDF viewer:', err);
+                        activateIframeFallback(currentPage);
+                    }
+                }
+
+                initPdfReader();
             })();
         </script>
     }

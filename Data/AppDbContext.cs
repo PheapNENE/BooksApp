@@ -10,6 +10,7 @@ public class AppDbContext : DbContext
 
     public DbSet<Book> Books => Set<Book>();
     public DbSet<BookFile> BookFiles => Set<BookFile>();
+    public DbSet<BookFileContent> BookFileContents => Set<BookFileContent>();
     public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -28,6 +29,16 @@ public class AppDbContext : DbContext
             .HasOne(bf => bf.Book)
             .WithOne(b => b.BookFile)
             .HasForeignKey<BookFile>(bf => bf.BookId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<BookFileContent>()
+            .HasIndex(bfc => bfc.BookId)
+            .IsUnique();
+
+        modelBuilder.Entity<BookFileContent>()
+            .HasOne(bfc => bfc.Book)
+            .WithOne()
+            .HasForeignKey<BookFileContent>(bfc => bfc.BookId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

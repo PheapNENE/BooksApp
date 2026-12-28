@@ -58,7 +58,7 @@
                     <div class="col-sm-6">
                         <label asp-for="TotalPages" class="form-label">ចំនួនទំព័រ (Total Pages)</label>
                         <div class="input-group">
-                            <input asp-for="TotalPages" type="number" min="1" max="10000" class="form-control" placeholder="ឧ. 60" />
+                            <input asp-for="TotalPages" id="totalPagesInput" type="number" min="1" max="10000" value="@(Model?.TotalPages > 0 ? Model.TotalPages : 1)" class="form-control" placeholder="ឧ. 60" />
                             <span class="input-group-text input-group-suffix">ទំព័រ</span>
                         </div>
                         <span asp-validation-for="TotalPages" class="text-danger small"></span>
@@ -68,7 +68,13 @@
                 <div class="mb-4">
                     <label for="pdfFile" class="form-label">ឯកសារសៀវភៅ PDF សម្រាប់អាន (Optional)</label>
                     <input type="file" id="pdfFile" name="pdfFile" accept="application/pdf,.pdf" class="form-control" />
-                    <div class="text-muted mt-1" style="font-size: 0.78rem;">អាចបញ្ចូលឯកសារ PDF ដើម្បីបង្ហាញសម្រាប់អាននៅពេលចុចចូលមើល។</div>
+                    <div id="pdfDetectHint" class="text-muted mt-1" style="font-size: 0.78rem;">
+                        ឯកសារ PDF នឹងត្រូវបានរក្សាទុកក្នុង Database ដោយផ្ទាល់ និងរាប់ចំនួនទំព័រដោយស្វ័យប្រវត្តិ។
+                    </div>
+                    @if (ViewData.ModelState["pdfFile"]?.Errors.Count > 0)
+                    {
+                        <div class="text-danger small mt-1">@ViewData.ModelState["pdfFile"]!.Errors[0].ErrorMessage</div>
+                    }
                 </div>
 
                 <div class="d-flex gap-2 pt-2">
@@ -82,4 +88,41 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const fileInput = document.getElementById('pdfFile');
+            const pagesInput = document.getElementById('totalPagesInput');
+            const hint = document.getElementById('pdfDetectHint');
+
+            fileInput?.addEventListener('change', async function () {
+                const file = this.files && this.files[0];
+                if (!file) return;
+
+                try {
+                    const buf = await file.arrayBuffer();
+                    const bytes = new Uint8Array(buf);
+                    let text = '';
+                    const chunk = 32768;
+                    for (let i = 0; i < bytes.length; i += chunk) {
+                        text += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+                    }
+                    let maxCount = 0;
+                    const treeMatches = text.matchAll(/\/Type\s*\/Pages\b(?:(?!endobj)[\s\S]){0,600}?\/Count\s+(\d+)/g);
+                    for (const m of treeMatches) {
+                        const n = parseInt(m[1], 10);
+                        if (n > maxCount) maxCount = n;
+                    }
+                    const leafMatches = text.match(/\/Type\s*\/Page\b(?!s)/g);
+                    const detected = Math.max(maxCount, leafMatches ? leafMatches.length : 0);
+                    if (detected > 0) {
+                        pagesInput.value = detected;
+                        if (hint) {
+                            hint.className = 'text-success mt-1';
+                            hint.textContent = `បានរកឃើញចំនួន ${detected} ទំព័រ ពីឯកសារ "${file.name}" ដោយស្វ័យប្រវត្តិ។`;
+                        }
+                    }
+                } catch { }
+            });
+        })();
+    </script>
 }
