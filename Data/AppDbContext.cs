@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     public DbSet<BookFile> BookFiles => Set<BookFile>();
     public DbSet<BookFileContent> BookFileContents => Set<BookFileContent>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<DataProtectionKeyRecord> DataProtectionKeys => Set<DataProtectionKeyRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
