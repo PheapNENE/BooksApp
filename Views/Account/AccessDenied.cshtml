@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "សម្រាប់តែ Admin ប៉ុណ្ណោះ";
+    var returnUrl = ViewData["ReturnUrl"]?.ToString();
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-lg-6 col-md-8">
+        <div class="surface-card p-4 p-sm-5 text-center">
+            <div class="empty-icon mx-auto mb-3" style="background: #fff1f2; color: #e11d48;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+            </div>
+            <h4 class="fw-bold mb-2">មុខងារនេះសម្រាប់តែ Admin ប៉ុណ្ណោះ</h4>
+            <p class="text-muted mb-4">
+                គណនីបច្ចុប្បន្នរបស់អ្នកជាអ្នកប្រើប្រាស់ធម្មតា (អាចមើល និងអានសៀវភៅបាន)។
+                ប្រសិនបើអ្នកចង់បន្ថែម កែប្រែ ឬលុបសៀវភៅ សូមចូលប្រើដោយគណនី <strong>Admin</strong>។
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <form asp-controller="Account" asp-action="Logout" asp-route-returnUrl="@returnUrl" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-brand px-4">ប្តូរទៅចូលគណនី Admin</button>
+                </form>
+                <a asp-controller="Books" asp-action="Index" class="btn btn-soft px-4">ត្រឡប់ទៅតារាងសៀវភៅ</a>
+            </div>
+        </div>
+    </div>
+</div>

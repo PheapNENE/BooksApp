@@ -35,24 +35,30 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var normalizedEmail = model.Email.Trim().ToLowerInvariant();
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail);
+        var normalizedInput = model.Email.Trim().ToLowerInvariant();
+        var user = await _db.Users
+            .OrderByDescending(u => u.Role == "Admin")
+            .FirstOrDefaultAsync(u =>
+                u.Email.ToLower() == normalizedInput ||
+                u.FullName.ToLower() == normalizedInput);
 
         if (user is null)
         {
-            ModelState.AddModelError(string.Empty, "អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។ សូមព្យាយាមម្ដងទៀត!");
+            ModelState.AddModelError(string.Empty, "ឈ្មោះគណនី/អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។ សូមព្យាយាមម្ដងទៀត!");
             return View(model);
         }
 
         var verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, model.Password);
         if (verifyResult == PasswordVerificationResult.Failed)
         {
-            ModelState.AddModelError(string.Empty, "អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។ សូមព្យាយាមម្ដងទៀត!");
+            ModelState.AddModelError(string.Empty, "ឈ្មោះគណនី/អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។ សូមព្យាយាមម្ដងទៀត!");
             return View(model);
         }
 
         await SignInUserAsync(user, model.RememberMe);
-        TempData["SuccessMessage"] = $"សូមស្វាគមន៍ការត្រឡប់មកវិញ, {user.FullName}!";
+        TempData["SuccessMessage"] = user.Role == "Admin"
+            ? $"សូមស្វាគមន៍ Admin {user.FullName}!"
+            : $"សូមស្វាគមន៍ការត្រឡប់មកវិញ, {user.FullName}!";
 
         if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
         {
@@ -84,6 +90,13 @@ public class AccountController : Controller
             return View(model);
         }
 
+        var trimmedName = model.FullName.Trim();
+        if (trimmedName.Equals("BroPheap_Admin", StringComparison.OrdinalIgnoreCase))
+        {
+            ModelState.AddModelError(nameof(model.FullName), "ឈ្មោះនេះត្រូវបានរក្សាទុកសម្រាប់គណនី Admin រួចហើយ។");
+            return View(model);
+        }
+
         var normalizedEmail = model.Email.Trim().ToLowerInvariant();
         var emailExists = await _db.Users.AnyAsync(u => u.Email.ToLower() == normalizedEmail);
         if (emailExists)
@@ -94,8 +107,9 @@ public class AccountController : Controller
 
         var user = new User
         {
-            FullName = model.FullName.Trim(),
+            FullName = trimmedName,
             Email = normalizedEmail,
+            Role = "User",
             CreatedAt = DateTime.UtcNow
         };
         user.PasswordHash = _passwordHasher.HashPassword(user, model.Password);
@@ -114,21 +128,34 @@ public class AccountController : Controller
         return RedirectToAction("Index", "Books");
     }
 
+    [HttpGet]
+    public IActionResult AccessDenied(string? returnUrl = null)
+    {
+        ViewData["ReturnUrl"] = returnUrl;
+        return View();
+    }
+
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Logout()
+    public async Task<IActionResult> Logout(string? returnUrl = null)
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         TempData["SuccessMessage"] = "អ្នកបានចាកចេញពីគណនីដោយជោគជ័យ។";
+        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            return RedirectToAction(nameof(Login), new { returnUrl });
+        }
         return RedirectToAction(nameof(Login));
     }
 
     private async Task SignInUserAsync(User user, bool isPersistent)
     {
+        var role = string.IsNullOrWhiteSpace(user.Role) ? "User" : user.Role;
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.FullName),
-            new(ClaimTypes.Email, user.Email)
+            new(ClaimTypes.Email, user.Email),
+            new(ClaimTypes.Role, role)
         };
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);

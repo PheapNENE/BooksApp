@@ -11,13 +11,16 @@ public class User
     public string FullName { get; set; } = "";
 
     [Required]
-    [EmailAddress]
     [StringLength(120)]
     public string Email { get; set; } = "";
 
     [Required]
     [StringLength(255)]
     public string PasswordHash { get; set; } = "";
+
+    [Required]
+    [StringLength(20)]
+    public string Role { get; set; } = "User";
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

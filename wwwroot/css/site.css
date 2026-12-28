@@ -599,6 +599,19 @@ body {
   justify-content: center;
 }
 
+.admin-role-pill {
+  display: inline-flex;
+  align-items: center;
+  background: linear-gradient(135deg, #4f46e5, #0284c7);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+}
+
 /* Book File & PDF Reader */
 .book-title-link:hover {
   color: var(--brand-primary) !important;
@@ -1109,6 +1122,10 @@ html.is-mobile-mode .mobile-bottom-nav {
   z-index: 1040;
 }
 
+html.is-mobile-mode .mobile-bottom-nav.mobile-bottom-nav-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 html.is-mobile-mode .app-main-wrap {
   padding-top: 1rem !important;
   padding-bottom: 1.25rem !important;
@@ -1276,6 +1293,10 @@ html.is-mobile-mode .app-footer .app-container {
     padding-bottom: env(safe-area-inset-bottom, 0px);
     box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.05);
     z-index: 1040;
+  }
+
+  html:not(.force-desktop-mode) .mobile-bottom-nav.mobile-bottom-nav-3 {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   html:not(.force-desktop-mode) .mobile-sheet-backdrop.open {

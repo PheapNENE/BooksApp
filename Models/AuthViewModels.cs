@@ -4,8 +4,7 @@ namespace BookApp.Models;
 
 public class LoginViewModel
 {
-    [Required(ErrorMessage = "សូមបញ្ចូលអ៊ីមែលរបស់អ្នក (Email is required)")]
-    [EmailAddress(ErrorMessage = "ទម្រង់អ៊ីមែលមិនត្រឹមត្រូវទេ (Invalid email format)")]
+    [Required(ErrorMessage = "សូមបញ្ចូលឈ្មោះគណនី ឬអ៊ីមែលរបស់អ្នក (Username or Email is required)")]
     public string Email { get; set; } = "";
 
     [Required(ErrorMessage = "សូមបញ្ចូលពាក្យសម្ងាត់ (Password is required)")]

@@ -155,11 +155,11 @@ public partial class BooksController : Controller
         return NotFound();
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public IActionResult Create() => View();
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost, ValidateAntiForgeryToken]
     [RequestSizeLimit(MaxPdfUploadBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxPdfUploadBytes)]
@@ -213,7 +213,7 @@ public partial class BooksController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
@@ -226,7 +226,7 @@ public partial class BooksController : Controller
         return View(book);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost, ValidateAntiForgeryToken]
     [RequestSizeLimit(MaxPdfUploadBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxPdfUploadBytes)]
@@ -275,7 +275,7 @@ public partial class BooksController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost, ValidateAntiForgeryToken]
     [RequestSizeLimit(MaxPdfUploadBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxPdfUploadBytes)]
@@ -312,7 +312,7 @@ public partial class BooksController : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {

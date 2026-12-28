@@ -7,6 +7,7 @@
     var totalPagesAll = bookList.Sum(b => b.TotalPages > 0 ? b.TotalPages : (b.BookFile?.TotalPages ?? 0));
     var search = ViewData["Search"]?.ToString() ?? "";
     var availableIds = ViewData["AvailableFileBookIds"] as HashSet<int> ?? new HashSet<int>();
+    var isAdmin = User.IsInRole("Admin");
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 page-header-bar">
@@ -14,12 +15,15 @@
         <h2 class="fw-bold mb-1 page-title">Book Catalog</h2>
         <p class="text-muted mb-0 small-on-mobile">គ្រប់គ្រង និងស្វែងរកសៀវភៅទាំងអស់នៅក្នុងប្រព័ន្ធ</p>
     </div>
-    <a asp-action="Create" class="btn btn-brand d-inline-flex align-items-center gap-2 header-add-btn">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12h14"/><path d="M12 5v14"/>
-        </svg>
-        <span>Add New Book</span>
-    </a>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-brand d-inline-flex align-items-center gap-2 header-add-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="M12 5v14"/>
+            </svg>
+            <span>Add New Book</span>
+        </a>
+    }
 </div>
 
 @if (TempData["SuccessMessage"] is string msg)
@@ -112,8 +116,15 @@
             else
             {
                 <h5 class="fw-bold mb-2">មិនទាន់មានសៀវភៅនៅឡើយទេ</h5>
-                <p class="text-muted mb-3">ចាប់ផ្តើមបន្ថែមសៀវភៅដំបូងរបស់អ្នកចូលទៅក្នុងប្រព័ន្ធឥឡូវនេះ។</p>
-                <a asp-action="Create" class="btn btn-brand">+ បន្ថែមសៀវភៅដំបូង</a>
+                @if (isAdmin)
+                {
+                    <p class="text-muted mb-3">ចាប់ផ្តើមបន្ថែមសៀវភៅដំបូងរបស់អ្នកចូលទៅក្នុងប្រព័ន្ធឥឡូវនេះ។</p>
+                    <a asp-action="Create" class="btn btn-brand">+ បន្ថែមសៀវភៅដំបូង</a>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">សូមរង់ចាំ Admin បន្ថែមសៀវភៅចូលក្នុងប្រព័ន្ធ។</p>
+                }
             }
         </div>
     }
@@ -178,7 +189,7 @@
                                         }
                                     </div>
                                 }
-                                else if (isFileMissing)
+                                else if (isFileMissing && isAdmin)
                                 {
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <a asp-action="Details" asp-route-id="@b.Id" class="reupload-file-btn" title="ឯកសារចាស់ត្រូវបានបាត់បង់ពេល Server រីស្តាត សូមបញ្ចូល PDF ម្ដងទៀត">
@@ -199,11 +210,14 @@
                                     <a asp-action="Details" asp-route-id="@b.Id" class="action-btn view">
                                         @(isFileReady ? "មើល / Details" : "Details")
                                     </a>
-                                    <a asp-action="Edit" asp-route-id="@b.Id" class="action-btn edit">Edit</a>
-                                    <form asp-action="Delete" asp-route-id="@b.Id" method="post" class="d-inline"
-                                          onsubmit="return confirm('តើអ្នកពិតជាចង់លុបសៀវភៅនេះមែនទេ?');">
-                                        <button type="submit" class="action-btn delete">Delete</button>
-                                    </form>
+                                    @if (isAdmin)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@b.Id" class="action-btn edit">Edit</a>
+                                        <form asp-action="Delete" asp-route-id="@b.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('តើអ្នកពិតជាចង់លុបសៀវភៅនេះមែនទេ?');">
+                                            <button type="submit" class="action-btn delete">Delete</button>
+                                        </form>
+                                    }
                                 </div>
                             </td>
                         </tr>
@@ -254,7 +268,7 @@
                                 </span>
                             }
                         }
-                        else if (isFileMissing)
+                        else if (isFileMissing && isAdmin)
                         {
                             <span class="mobile-pdf-missing-pill">ត្រូវបញ្ចូល PDF ឡើងវិញ</span>
                         }
@@ -270,7 +284,7 @@
                                 <span>អានសៀវភៅ</span>
                             </a>
                         }
-                        else if (isFileMissing)
+                        else if (isFileMissing && isAdmin)
                         {
                             <a asp-action="Details" asp-route-id="@b.Id" class="reupload-file-btn flex-grow-1 justify-content-center py-2">
                                 <span>បញ្ចូល PDF ឡើងវិញ</span>
@@ -282,11 +296,14 @@
                                 Details
                             </a>
                         }
-                        <a asp-action="Edit" asp-route-id="@b.Id" class="action-btn edit py-2 px-3">Edit</a>
-                        <form asp-action="Delete" asp-route-id="@b.Id" method="post" class="d-inline"
-                              onsubmit="return confirm('តើអ្នកពិតជាចង់លុបសៀវភៅនេះមែនទេ?');">
-                            <button type="submit" class="action-btn delete py-2 px-3">Delete</button>
-                        </form>
+                        @if (isAdmin)
+                        {
+                            <a asp-action="Edit" asp-route-id="@b.Id" class="action-btn edit py-2 px-3">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@b.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('តើអ្នកពិតជាចង់លុបសៀវភៅនេះមែនទេ?');">
+                                <button type="submit" class="action-btn delete py-2 px-3">Delete</button>
+                            </form>
+                        }
                     </div>
                 </div>
             }
